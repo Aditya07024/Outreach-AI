@@ -71,6 +71,7 @@ export const SeoAdminDashboard: React.FC<SeoAdminDashboardProps> = ({ currentUse
   const [isRunningAudit, setIsRunningAudit] = useState<boolean>(false);
   const [isRunningPsi, setIsRunningPsi] = useState<boolean>(false);
   const [isPingingIndexNow, setIsPingingIndexNow] = useState<boolean>(false);
+  const [isConnectingGsc, setIsConnectingGsc] = useState<boolean>(false);
   const [auditFilter, setAuditFilter] = useState<'ALL' | 'P1' | 'P2' | 'P3'>('ALL');
   const [generatingReportType, setGeneratingReportType] = useState<string | null>(null);
 
@@ -233,6 +234,43 @@ export const SeoAdminDashboard: React.FC<SeoAdminDashboardProps> = ({ currentUse
       alert(`IndexNow error: ${e.message}`);
     } finally {
       setIsPingingIndexNow(false);
+    }
+  };
+
+  // Connect Google Search Console OAuth
+  const handleConnectGsc = async () => {
+    setIsConnectingGsc(true);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch('/api/search-console/auth-url', {
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.authUrl) {
+          window.location.href = data.authUrl;
+          return;
+        }
+      }
+
+      if (res.status === 401 || res.status === 403) {
+        alert('Authentication required: Please ensure you are logged in with Super Admin access in the Admin Portal.');
+        return;
+      }
+
+      const errData = await res.json().catch(() => ({}));
+      alert(
+        errData.error ||
+          'Google Search Console OAuth credentials (GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET) are not yet configured on the production backend. Check SEO-INTEGRATION-SETUP.md for instructions.'
+      );
+    } catch (err: any) {
+      alert(`Connection error: ${err.message}`);
+    } finally {
+      setIsConnectingGsc(false);
     }
   };
 
@@ -1346,13 +1384,15 @@ export const SeoAdminDashboard: React.FC<SeoAdminDashboardProps> = ({ currentUse
                 Connect your verified Google Search Console domain property to sync real search impressions, clicks, and rankings.
               </p>
               <div className="pt-2">
-                <a
-                  href="/api/search-console/auth-url"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all shadow-sm"
+                <button
+                  type="button"
+                  onClick={handleConnectGsc}
+                  disabled={isConnectingGsc}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all shadow-sm disabled:opacity-50"
                 >
                   <LockKey size={14} />
-                  <span>Connect Google Search Console</span>
-                </a>
+                  <span>{isConnectingGsc ? 'Connecting to Google...' : 'Connect Google Search Console'}</span>
+                </button>
               </div>
             </div>
 
