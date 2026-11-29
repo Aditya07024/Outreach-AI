@@ -82,7 +82,7 @@ AI search engines (Perplexity, ChatGPT Search, Gemini, Claude) do not retrieve p
 
 #### Structural Blueprint for High Response Rates:
 - **Subject Line:** Clean, unambiguous, and role-specific.
-  *Example:* `Software Engineer (Full Stack) — Referral & Application — Aditya Sharma`
+  *Example:* `Software Engineer (Full Stack) — Referral & Application — Aditya Kumar`
 - **The Hook (Lines 1–2):** Acknowledge a recent company release, specific job listing, or team focus.
   *Example:* *"I saw your team recently open-sourced your distributed indexing pipeline, and noticed you are hiring a Senior Backend Engineer (Req #4021)."*
 - **The Value Proposition (Lines 3–5):** Present two quantifiable metrics from past experience directly relevant to their stack.

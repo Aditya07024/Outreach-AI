@@ -83,14 +83,14 @@ Every page injects syntax-validated, duplicate-free JSON-LD graphs. Zero fabrica
 │ 2. Organization     │ https://outreach.aditya… │ name, logo, 3 sameAs  │
 │ 3. SoftwareApp      │ https://outreach.aditya… │ OS, Category, Pricing │
 │ 4. BreadcrumbList   │ All 14 public routes     │ Exact navigation path │
-│ 5. Article (x8)     │ /blog/:slug              │ Author (Aditya Sharma)│
+│ 5. Article (x8)     │ /blog/:slug              │ Author (Aditya Kumar)│
 │ 6. FAQPage (x9)     │ / & /blog/:slug          │ Real questions/answers│
 │ 7. CollectionPage   │ /blog                    │ Hub catalog mapping   │
 └─────────────────────┴──────────────────────────┴───────────────────────┘
 ```
 
 - **Validation:** Syntax checked against Google Rich Results Test specifications; 0 syntax errors, 0 missing required properties.
-- **E-E-A-T Authenticity:** Author profile strictly links to real founder credentials (`Aditya Sharma`, `https://aditya07.me`), eliminating risk of algorithmic unhelpful content penalties.
+- **E-E-A-T Authenticity:** Author profile strictly links to real founder credentials (`Aditya Kumar`, `https://aditya07.me`), eliminating risk of algorithmic unhelpful content penalties.
 
 ---
 

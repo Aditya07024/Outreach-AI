@@ -61,7 +61,7 @@ To build compounding domain authority without triggering search engine algorithm
 - **Target URL:** `https://outreach.aditya07.me/blog/how-to-write-email-to-recruiter-for-job`
 - **Canonical URL:** `https://outreach.aditya07.me/blog/how-to-write-email-to-recruiter-for-job`
 - **Category:** Recruiter Outreach
-- **Author:** Aditya Sharma (Founder & Full-Stack Architect, Outreach AI)
+- **Author:** Aditya Kumar (Founder & Full-Stack Architect, Outreach AI)
 - **Estimated Reading Time:** 6 min read
 
 #### Search Intent & Target Audience
@@ -135,7 +135,7 @@ Highlight the Chrome Extension's 1-click recruiter email discovery and how the p
 - **Target URL:** `https://outreach.aditya07.me/blog/how-to-find-recruiter-email-addresses`
 - **Canonical URL:** `https://outreach.aditya07.me/blog/how-to-find-recruiter-email-addresses`
 - **Category:** Recruiter Outreach
-- **Author:** Aditya Sharma (Founder & Full-Stack Architect, Outreach AI)
+- **Author:** Aditya Kumar (Founder & Full-Stack Architect, Outreach AI)
 - **Estimated Reading Time:** 7 min read
 
 #### Search Intent & Target Audience
@@ -177,7 +177,7 @@ Demonstrate the 10-method extraction algorithm built into Outreach AI's Manifest
 - **Target URL:** `https://outreach.aditya07.me/blog/personalized-job-application-emails`
 - **Canonical URL:** `https://outreach.aditya07.me/blog/personalized-job-application-emails`
 - **Category:** Job Application Emails
-- **Author:** Aditya Sharma (Founder & Full-Stack Architect, Outreach AI)
+- **Author:** Aditya Kumar (Founder & Full-Stack Architect, Outreach AI)
 - **Estimated Reading Time:** 6 min read
 
 #### Search Intent & Target Audience
@@ -216,7 +216,7 @@ Demonstrate the 10-method extraction algorithm built into Outreach AI's Manifest
 - **Target URL:** `https://outreach.aditya07.me/blog/how-to-follow-up-with-recruiters`
 - **Canonical URL:** `https://outreach.aditya07.me/blog/how-to-follow-up-with-recruiters`
 - **Category:** Cold Email Writing
-- **Author:** Aditya Sharma (Founder & Full-Stack Architect, Outreach AI)
+- **Author:** Aditya Kumar (Founder & Full-Stack Architect, Outreach AI)
 - **Estimated Reading Time:** 5 min read
 
 #### Search Intent & Target Audience
@@ -255,7 +255,7 @@ Demonstrate the 10-method extraction algorithm built into Outreach AI's Manifest
 - **Target URL:** `https://outreach.aditya07.me/blog/automate-job-outreach-using-ai`
 - **Canonical URL:** `https://outreach.aditya07.me/blog/automate-job-outreach-using-ai`
 - **Category:** AI Email Automation
-- **Author:** Aditya Sharma (Founder & Full-Stack Architect, Outreach AI)
+- **Author:** Aditya Kumar (Founder & Full-Stack Architect, Outreach AI)
 - **Estimated Reading Time:** 8 min read
 
 #### Search Intent & Target Audience
@@ -295,7 +295,7 @@ Demonstrate the 10-method extraction algorithm built into Outreach AI's Manifest
 - **Target URL:** `https://outreach.aditya07.me/blog/ai-email-generator-vs-manual-writing`
 - **Canonical URL:** `https://outreach.aditya07.me/blog/ai-email-generator-vs-manual-writing`
 - **Category:** AI Email Automation
-- **Author:** Aditya Sharma (Founder & Full-Stack Architect, Outreach AI)
+- **Author:** Aditya Kumar (Founder & Full-Stack Architect, Outreach AI)
 - **Estimated Reading Time:** 6 min read
 
 #### Search Intent & Target Audience
@@ -332,7 +332,7 @@ Demonstrate the 10-method extraction algorithm built into Outreach AI's Manifest
 - **Target URL:** `https://outreach.aditya07.me/blog/recruiter-outreach-strategy-guide`
 - **Canonical URL:** `https://outreach.aditya07.me/blog/recruiter-outreach-strategy-guide`
 - **Category:** Recruiter Outreach
-- **Author:** Aditya Sharma (Founder & Full-Stack Architect, Outreach AI)
+- **Author:** Aditya Kumar (Founder & Full-Stack Architect, Outreach AI)
 - **Estimated Reading Time:** 9 min read
 
 #### Search Intent & Target Audience
@@ -370,7 +370,7 @@ Demonstrate the 10-method extraction algorithm built into Outreach AI's Manifest
 - **Target URL:** `https://outreach.aditya07.me/blog/common-mistakes-emailing-recruiters`
 - **Canonical URL:** `https://outreach.aditya07.me/blog/common-mistakes-emailing-recruiters`
 - **Category:** Cold Email Writing
-- **Author:** Aditya Sharma (Founder & Full-Stack Architect, Outreach AI)
+- **Author:** Aditya Kumar (Founder & Full-Stack Architect, Outreach AI)
 - **Estimated Reading Time:** 7 min read
 
 #### Search Intent & Target Audience
@@ -428,7 +428,7 @@ Every article contains exact Schema.org metadata rendered both at build time and
       "dateModified": "2026-11-28",
       "author": {
         "@type": "Person",
-        "name": "Aditya Sharma",
+        "name": "Aditya Kumar",
         "url": "https://aditya07.me",
         "jobTitle": "Founder & Full-Stack Architect, Outreach AI"
       },

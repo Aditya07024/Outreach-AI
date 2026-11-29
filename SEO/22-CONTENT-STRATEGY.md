@@ -231,7 +231,7 @@ frontend/
 Google's Helpful Content System (`docs/14`) strictly devalues mass-produced, generic AI content. To build durable domain authority:
 
 ### Real Practitioner Authorship (Experience & Expertise)
-- **Zero Anonymous/Fake Personas:** All articles are explicitly authored by **Aditya Sharma** (Founder & Full-Stack Architect of Outreach AI, verified via personal authority domain `https://aditya07.me`).
+- **Zero Anonymous/Fake Personas:** All articles are explicitly authored by **Aditya Kumar** (Founder & Full-Stack Architect of Outreach AI, verified via personal authority domain `https://aditya07.me`).
 - Every post features an author bio articulating real software engineering and recruitment automation expertise.
 
 ### Empirical Benchmarks vs. Fabricated Statistics
@@ -271,7 +271,7 @@ Every blog article serves three distinct Schema.org entity graphs injected into 
 │    • description: Curated Meta Description                             │
 │    • datePublished: YYYY-MM-DD                                         │
 │    • dateModified: YYYY-MM-DD                                          │
-│    • author: Person (Aditya Sharma, Founder & Full-Stack Architect)    │
+│    • author: Person (Aditya Kumar, Founder & Full-Stack Architect)    │
 │    • publisher: Organization (Outreach AI, #organization)              │
 │    • inLanguage: en-US                                                 │
 ├────────────────────────────────────────────────────────────────────────┤

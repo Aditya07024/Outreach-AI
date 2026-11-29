@@ -75,7 +75,7 @@ Through our systematic execution across Technical SEO, Schema.org architecture, 
 | **Breadcrumbs** | None. | Hierarchical `BreadcrumbList` on all nested public routes. | Clean URL breadcrumb navigation in desktop and mobile SERPs. |
 | **Article Schema** | None. | `@type: "Article"` on all 8 blog posts with datePublished, dateModified, and author. | Eligible for Google Discover and topical search features. |
 | **FAQPage Schema** | None. | `@type: "FAQPage"` on homepage and blog articles. | Rich interactive accordion snippets in supporting search engines. |
-| **E-E-A-T Authenticity** | Anonymous / absent bylines. | Real verified founder profile (`Aditya Sharma`, `https://aditya07.me`). | 100% compliant with Google Helpful Content guidelines. |
+| **E-E-A-T Authenticity** | Anonymous / absent bylines. | Real verified founder profile (`Aditya Kumar`, `https://aditya07.me`). | 100% compliant with Google Helpful Content guidelines. |
 
 ---
 

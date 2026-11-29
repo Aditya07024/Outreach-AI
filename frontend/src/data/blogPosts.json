@@ -6,7 +6,7 @@
     "metaDescription": "Learn how to write high-converting emails to corporate recruiters and hiring managers. Includes proven subject lines, structure, templates, and follow-up rules.",
     "category": "Recruiter Outreach",
     "author": {
-      "name": "Aditya Sharma",
+      "name": "Aditya Kumar",
       "role": "Founder & Full-Stack Architect, Outreach AI",
       "url": "https://aditya07.me"
     },
@@ -41,7 +41,7 @@
         "answer": "Tuesday through Thursday between 8:00 AM and 10:00 AM in the recruiter’s local timezone yields the highest open and response rates."
       }
     ],
-    "content": "\n## Why Direct Recruiter Emails Beat Job Boards\n\nApplying through public job portals often feels like sending your resume into a black hole. When a single job posting on LinkedIn or Indeed receives over 500 applications in 48 hours, applicant tracking systems (ATS) and overwhelmed recruiting coordinators filter out qualified candidates based on arbitrary keyword matches.\n\nReaching out directly to the recruiter or hiring manager bypasses the queue and places your qualifications directly in front of the human decision-maker.\n\n---\n\n## The 4-Part Structure of a High-Converting Recruiter Email\n\nA successful cold email to a recruiter should never read like a generic cover letter. It requires four precise components:\n\n### 1. A High-Context Subject Line\nRecruiters search their inboxes by job title and requisition number. Avoid vague subjects like *\"Inquiry\"* or *\"Job Opportunity\"*. Instead, use a structured formula:\n\n> **Formula:** `[Job Title] Application & Referral — [Your Full Name]`  \n> *Example:* `Senior Backend Engineer (Req #4021) — Aditya Sharma`\n\n### 2. The Hook (Lines 1–2)\nImmediately establish relevance. State which role you are interested in and explain how you discovered their team:\n> *\"I noticed your engineering team at Acme Corp is expanding its distributed streaming pipeline and currently hiring a Senior Backend Engineer.\"*\n\n### 3. The Core Value Proposition (Lines 3–5)\nHighlight two quantifiable achievements from your background that directly solve the team's engineering or business challenges:\n> *\"Over the past three years at FinTech Co, I re-architected our transaction ingestion service using Go and PostgreSQL, reducing p99 latency by 42% and processing $10M+ in daily volume.\"*\n\n### 4. A Low-Friction Call-to-Action (Line 6)\nDo not ask for a 30-minute interview immediately. Propose a brief, low-pressure introductory touchpoint:\n> *\"I have attached my resume below. Do you have 10 minutes next Tuesday morning for a brief introductory phone call?\"*\n\n---\n\n## Battle-Tested Email Templates\n\n### Template 1: Experienced Professional to In-House Recruiter\n```text\nSubject: Senior Frontend Engineer — Application & Introduction — Alex Chen\n\nHi [Recruiter First Name],\n\nI saw Acme Corp is currently scaling its customer dashboard team and hiring a Senior Frontend Engineer.\n\nOver the past four years at CloudScale, I led the migration of our monolithic client app to React and Vite, cutting initial bundle size by 65% and improving LCP from 3.8s to 1.2s across 250,000 monthly active users.\n\nGiven Acme's recent focus on real-time data visualization, I would love to connect. I have attached my resume for your review. Would you be open to a 10-minute introductory call next week?\n\nBest regards,\nAlex Chen\n[LinkedIn Profile] | [GitHub/Portfolio]\n```\n\n### Template 2: New Graduate / Career Switcher to Hiring Manager\n```text\nSubject: Junior Full-Stack Engineer Candidate — [Your Name]\n\nHi [Hiring Manager First Name],\n\nI have followed your engineering team's open-source contributions to Postgres tooling over the past year. I noticed your team is looking for a Junior Full-Stack Engineer.\n\nRecently, I built [Project Name], an open-source background job worker built in TypeScript and Redis that processes 10,000 simulated jobs/min with automated retries.\n\nI have attached my resume and would welcome the chance to briefly discuss how my background matches your open role. Do you have 10 minutes available this Thursday?\n\nWarm regards,\n[Your Name]\n```\n\n---\n\n## 3 Critical Mistakes to Avoid\n\n1. **Writing More than 200 Words:** Long paragraphs signal a lack of communication discipline. Keep your pitch scannable in under 15 seconds.\n2. **Generic Praise:** Saying *\"I love your company culture\"* without citing a specific product, blog post, or engineering challenge feels disingenuous.\n3. **Omitting Your Portfolio or Resume:** Forgetting attachments or links forces the recruiter to do extra work, which drops reply rates to near zero.\n\n---\n\n## How Outreach AI Automates Bespoke Outreach\nWriting 50 individual emails manually can take 15+ hours per week. [Outreach AI](https://outreach.aditya07.me) helps candidates streamline this process:\n- The [Chrome Extension](https://chromewebstore.google.com/detail/outreach-ai-%E2%80%94-email-extra/lghahidlejpibjojgiokdghjjpmkhcnc) extracts verified recruiter emails directly from LinkedIn profiles.\n- The AI personalization engine matches your uploaded PDF resume to the specific job spec to generate tailored, human-sounding drafts.\n- Emails are dispatched through your personal Gmail account with randomized delays (5–15 minutes) to protect domain reputation.\n    "
+    "content": "\n## Why Direct Recruiter Emails Beat Job Boards\n\nApplying through public job portals often feels like sending your resume into a black hole. When a single job posting on LinkedIn or Indeed receives over 500 applications in 48 hours, applicant tracking systems (ATS) and overwhelmed recruiting coordinators filter out qualified candidates based on arbitrary keyword matches.\n\nReaching out directly to the recruiter or hiring manager bypasses the queue and places your qualifications directly in front of the human decision-maker.\n\n---\n\n## The 4-Part Structure of a High-Converting Recruiter Email\n\nA successful cold email to a recruiter should never read like a generic cover letter. It requires four precise components:\n\n### 1. A High-Context Subject Line\nRecruiters search their inboxes by job title and requisition number. Avoid vague subjects like *\"Inquiry\"* or *\"Job Opportunity\"*. Instead, use a structured formula:\n\n> **Formula:** `[Job Title] Application & Referral — [Your Full Name]`  \n> *Example:* `Senior Backend Engineer (Req #4021) — Aditya Kumar`\n\n### 2. The Hook (Lines 1–2)\nImmediately establish relevance. State which role you are interested in and explain how you discovered their team:\n> *\"I noticed your engineering team at Acme Corp is expanding its distributed streaming pipeline and currently hiring a Senior Backend Engineer.\"*\n\n### 3. The Core Value Proposition (Lines 3–5)\nHighlight two quantifiable achievements from your background that directly solve the team's engineering or business challenges:\n> *\"Over the past three years at FinTech Co, I re-architected our transaction ingestion service using Go and PostgreSQL, reducing p99 latency by 42% and processing $10M+ in daily volume.\"*\n\n### 4. A Low-Friction Call-to-Action (Line 6)\nDo not ask for a 30-minute interview immediately. Propose a brief, low-pressure introductory touchpoint:\n> *\"I have attached my resume below. Do you have 10 minutes next Tuesday morning for a brief introductory phone call?\"*\n\n---\n\n## Battle-Tested Email Templates\n\n### Template 1: Experienced Professional to In-House Recruiter\n```text\nSubject: Senior Frontend Engineer — Application & Introduction — Alex Chen\n\nHi [Recruiter First Name],\n\nI saw Acme Corp is currently scaling its customer dashboard team and hiring a Senior Frontend Engineer.\n\nOver the past four years at CloudScale, I led the migration of our monolithic client app to React and Vite, cutting initial bundle size by 65% and improving LCP from 3.8s to 1.2s across 250,000 monthly active users.\n\nGiven Acme's recent focus on real-time data visualization, I would love to connect. I have attached my resume for your review. Would you be open to a 10-minute introductory call next week?\n\nBest regards,\nAlex Chen\n[LinkedIn Profile] | [GitHub/Portfolio]\n```\n\n### Template 2: New Graduate / Career Switcher to Hiring Manager\n```text\nSubject: Junior Full-Stack Engineer Candidate — [Your Name]\n\nHi [Hiring Manager First Name],\n\nI have followed your engineering team's open-source contributions to Postgres tooling over the past year. I noticed your team is looking for a Junior Full-Stack Engineer.\n\nRecently, I built [Project Name], an open-source background job worker built in TypeScript and Redis that processes 10,000 simulated jobs/min with automated retries.\n\nI have attached my resume and would welcome the chance to briefly discuss how my background matches your open role. Do you have 10 minutes available this Thursday?\n\nWarm regards,\n[Your Name]\n```\n\n---\n\n## 3 Critical Mistakes to Avoid\n\n1. **Writing More than 200 Words:** Long paragraphs signal a lack of communication discipline. Keep your pitch scannable in under 15 seconds.\n2. **Generic Praise:** Saying *\"I love your company culture\"* without citing a specific product, blog post, or engineering challenge feels disingenuous.\n3. **Omitting Your Portfolio or Resume:** Forgetting attachments or links forces the recruiter to do extra work, which drops reply rates to near zero.\n\n---\n\n## How Outreach AI Automates Bespoke Outreach\nWriting 50 individual emails manually can take 15+ hours per week. [Outreach AI](https://outreach.aditya07.me) helps candidates streamline this process:\n- The [Chrome Extension](https://chromewebstore.google.com/detail/outreach-ai-%E2%80%94-email-extra/lghahidlejpibjojgiokdghjjpmkhcnc) extracts verified recruiter emails directly from LinkedIn profiles.\n- The AI personalization engine matches your uploaded PDF resume to the specific job spec to generate tailored, human-sounding drafts.\n- Emails are dispatched through your personal Gmail account with randomized delays (5–15 minutes) to protect domain reputation.\n    "
   },
   {
     "slug": "how-to-find-recruiter-email-addresses",
@@ -50,7 +50,7 @@
     "metaDescription": "Discover 5 reliable, ethical ways to find recruiter and hiring manager email addresses. Learn Boolean search, pattern recognition, and browser tools.",
     "category": "Recruiter Outreach",
     "author": {
-      "name": "Aditya Sharma",
+      "name": "Aditya Kumar",
       "role": "Founder & Full-Stack Architect, Outreach AI",
       "url": "https://aditya07.me"
     },
@@ -90,7 +90,7 @@
     "metaDescription": "Step-by-step framework to write personalized job application emails that stand out. Learn how to map your resume achievements to specific job requirements.",
     "category": "Job Application Emails",
     "author": {
-      "name": "Aditya Sharma",
+      "name": "Aditya Kumar",
       "role": "Founder & Full-Stack Architect, Outreach AI",
       "url": "https://aditya07.me"
     },
@@ -120,7 +120,7 @@
     "metaDescription": "Learn exactly when and how to follow up with recruiters after applying for a job. Includes 3 follow-up templates, spacing rules, and etiquette guidelines.",
     "category": "Recruiter Outreach",
     "author": {
-      "name": "Aditya Sharma",
+      "name": "Aditya Kumar",
       "role": "Founder & Full-Stack Architect, Outreach AI",
       "url": "https://aditya07.me"
     },
@@ -150,7 +150,7 @@
     "metaDescription": "Learn how modern job seekers use generative AI, browser extensions, and Gmail automation to send tailored career outreach at scale without spamming.",
     "category": "AI Email Automation",
     "author": {
-      "name": "Aditya Sharma",
+      "name": "Aditya Kumar",
       "role": "Founder & Full-Stack Architect, Outreach AI",
       "url": "https://aditya07.me"
     },
@@ -180,7 +180,7 @@
     "metaDescription": "Comparing AI-generated cold emails with manual email drafting. Analyze response rates, time investment, personalization depth, and deliverability.",
     "category": "Cold Email Writing",
     "author": {
-      "name": "Aditya Sharma",
+      "name": "Aditya Kumar",
       "role": "Founder & Full-Stack Architect, Outreach AI",
       "url": "https://aditya07.me"
     },
@@ -210,7 +210,7 @@
     "metaDescription": "A complete framework for building an end-to-end recruiter outreach system. Learn targeting, list building, messaging cadences, and tracking.",
     "category": "Job Search Productivity",
     "author": {
-      "name": "Aditya Sharma",
+      "name": "Aditya Kumar",
       "role": "Founder & Full-Stack Architect, Outreach AI",
       "url": "https://aditya07.me"
     },
@@ -240,7 +240,7 @@
     "metaDescription": "Avoid these 7 common mistakes when emailing recruiters for jobs. Learn why generic greetings, missing resumes, and aggressive follow-ups kill reply rates.",
     "category": "LinkedIn Networking",
     "author": {
-      "name": "Aditya Sharma",
+      "name": "Aditya Kumar",
       "role": "Founder & Full-Stack Architect, Outreach AI",
       "url": "https://aditya07.me"
     },
