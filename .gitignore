@@ -29,3 +29,7 @@ Thumbs.db
 # Agent skills & cache
 .agents/
 skills-lock.json
+
+# SEO Prompt Master upstream source repository (installed into .seo-prompt-master)
+Seo-Promt-Master/
+

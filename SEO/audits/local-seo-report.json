@@ -1,0 +1,431 @@
+{
+  "tool": "2.2.1",
+  "origin": "http://localhost:3333",
+  "generatedAt": "2026-11-28T12:02:17.539Z",
+  "durationMs": 4698,
+  "tlsVerified": true,
+  "pagesFetched": 1,
+  "sitemapUrlCount": 0,
+  "sitemapUrlsVisited": 0,
+  "score": {
+    "total": 90,
+    "pagesScored": 1,
+    "pagesCappedByP1": 0,
+    "sitePenalty": 6,
+    "breakdown": [
+      {
+        "category": "Indexability & crawl foundation",
+        "P1": 0,
+        "P2": 1,
+        "P3": 2,
+        "pointsLost": 8
+      },
+      {
+        "category": "Rendering & mobile parity",
+        "P1": 0,
+        "P2": 0,
+        "P3": 0,
+        "pointsLost": 0
+      },
+      {
+        "category": "Structured data",
+        "P1": 0,
+        "P2": 0,
+        "P3": 1,
+        "pointsLost": 2
+      },
+      {
+        "category": "Metadata quality",
+        "P1": 0,
+        "P2": 0,
+        "P3": 0,
+        "pointsLost": 0
+      },
+      {
+        "category": "Internationalization",
+        "P1": 0,
+        "P2": 0,
+        "P3": 0,
+        "pointsLost": 0
+      },
+      {
+        "category": "Headings, semantics & links",
+        "P1": 0,
+        "P2": 0,
+        "P3": 0,
+        "pointsLost": 0
+      },
+      {
+        "category": "Images",
+        "P1": 0,
+        "P2": 0,
+        "P3": 0,
+        "pointsLost": 0
+      }
+    ]
+  },
+  "geo": {
+    "total": 84,
+    "rows": [
+      {
+        "category": "AI crawler configuration",
+        "max": 20,
+        "points": 20,
+        "basis": "Content-Signal: search=yes, ai-input=yes, ai-train=no"
+      },
+      {
+        "category": "Extractable rendering",
+        "max": 20,
+        "points": 20,
+        "basis": "1/1 pages carry their own subject in the raw HTML"
+      },
+      {
+        "category": "Extractable content structure",
+        "max": 15,
+        "points": 0,
+        "basis": "0/1 pages have ≥2 h2/h3 and a list or table (heuristic — whether sections lead with a direct answer needs a reader)",
+        "heuristic": true
+      },
+      {
+        "category": "Entity authority",
+        "max": 20,
+        "points": 20,
+        "basis": "homepage: Organization entity, 3 sameAs link(s), WebSite node — About page and author bylines still need a human check"
+      },
+      {
+        "category": "Classic-SEO prerequisite",
+        "max": 15,
+        "points": 14,
+        "basis": "round(SEO Score 90 × 0.15)"
+      },
+      {
+        "category": "No wasted/counterproductive GEO effort",
+        "max": 10,
+        "points": 10,
+        "basis": "not measurable by fetching pages — awarded provisionally; verify no unsourced 'AI SEO' tactics were shipped",
+        "heuristic": true
+      }
+    ],
+    "capped": false
+  },
+  "contentSignal": "search=yes, ai-input=yes, ai-train=no",
+  "crawlers": [
+    {
+      "name": "Googlebot",
+      "kind": "search",
+      "engine": "Google (and Brave, which follows Googlebot rules)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Bingbot",
+      "kind": "search",
+      "engine": "Bing, plus DuckDuckGo and Yahoo results (largely Bing-sourced) and Copilot answers built on Bing",
+      "crawlDelayFromDefault": true,
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "YandexBot",
+      "kind": "search",
+      "engine": "Yandex",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Applebot",
+      "kind": "search",
+      "engine": "Apple — Siri, Spotlight, Safari Suggestions",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "DuckDuckBot",
+      "kind": "search",
+      "engine": "DuckDuckGo's own crawler",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Baiduspider",
+      "kind": "search",
+      "engine": "Baidu",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Yeti",
+      "kind": "search",
+      "engine": "Naver",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "SeznamBot",
+      "kind": "search",
+      "engine": "Seznam",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "OAI-SearchBot",
+      "kind": "ai-search",
+      "engine": "ChatGPT search",
+      "via": "oai-searchbot",
+      "explicit": true,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "ChatGPT-User",
+      "kind": "ai-user",
+      "engine": "ChatGPT, fetching on a user's request",
+      "via": "chatgpt-user",
+      "explicit": true,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "GPTBot",
+      "kind": "ai-training",
+      "engine": "OpenAI model training",
+      "via": "gptbot",
+      "explicit": true,
+      "allowedRoot": false,
+      "crawlDelay": null
+    },
+    {
+      "name": "Claude-SearchBot",
+      "kind": "ai-search",
+      "engine": "Claude search",
+      "via": "claude-searchbot",
+      "explicit": true,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Claude-User",
+      "kind": "ai-user",
+      "engine": "Claude, fetching on a user's request",
+      "via": "claude-user",
+      "explicit": true,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "ClaudeBot",
+      "kind": "ai-training",
+      "engine": "Anthropic model training",
+      "via": "claudebot",
+      "explicit": true,
+      "allowedRoot": false,
+      "crawlDelay": null
+    },
+    {
+      "name": "PerplexityBot",
+      "kind": "ai-search",
+      "engine": "Perplexity search index",
+      "via": "perplexitybot",
+      "explicit": true,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Perplexity-User",
+      "kind": "ai-user",
+      "engine": "Perplexity, fetching on a user's request",
+      "via": "perplexity-user",
+      "explicit": true,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Google-Extended",
+      "kind": "ai-training",
+      "engine": "Gemini training & grounding (not Search)",
+      "via": "google-extended",
+      "explicit": true,
+      "allowedRoot": false,
+      "crawlDelay": null
+    },
+    {
+      "name": "Applebot-Extended",
+      "kind": "ai-training",
+      "engine": "Apple model training (not Siri/Spotlight)",
+      "via": "applebot-extended",
+      "explicit": true,
+      "allowedRoot": false,
+      "crawlDelay": null
+    },
+    {
+      "name": "Meta-ExternalAgent",
+      "kind": "ai-training",
+      "engine": "Meta model training",
+      "via": "meta-externalagent",
+      "explicit": true,
+      "allowedRoot": false,
+      "crawlDelay": null
+    },
+    {
+      "name": "Meta-WebIndexer",
+      "kind": "ai-search",
+      "engine": "Meta AI search results and citations",
+      "via": "meta-webindexer",
+      "explicit": true,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Meta-ExternalFetcher",
+      "kind": "ai-user",
+      "engine": "Meta AI, fetching on a user's request (may bypass robots.txt)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Amazonbot",
+      "kind": "ai-training",
+      "engine": "Amazon products and services; may train Amazon AI models",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Amzn-SearchBot",
+      "kind": "ai-search",
+      "engine": "Alexa and Amazon search experiences (not AI training)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Amzn-User",
+      "kind": "ai-user",
+      "engine": "Alexa, fetching on a user's request",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "CCBot",
+      "kind": "ai-training",
+      "engine": "Common Crawl (feeds many models)",
+      "via": "ccbot",
+      "explicit": true,
+      "allowedRoot": false,
+      "crawlDelay": null
+    },
+    {
+      "name": "Bytespider",
+      "kind": "ai-training",
+      "engine": "ByteDance model training",
+      "via": "bytespider",
+      "explicit": true,
+      "allowedRoot": false,
+      "crawlDelay": null
+    },
+    {
+      "name": "DuckAssistBot",
+      "kind": "ai-search",
+      "engine": "DuckDuckGo AI answers",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "MistralAI-User",
+      "kind": "ai-user",
+      "engine": "Mistral Vibe, fetching on a user's request",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "MistralAI-Index",
+      "kind": "ai-search",
+      "engine": "Mistral search index (not AI training)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "MistralAI-Training",
+      "kind": "ai-training",
+      "engine": "Mistral model training",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    }
+  ],
+  "findings": [
+    {
+      "severity": "P2",
+      "doc": "docs/06",
+      "category": "indexability",
+      "where": "/sitemap.xml",
+      "message": "No sitemap URLs found (none advertised in robots.txt, and /sitemap.xml is missing or empty). Only the homepage was audited.",
+      "evidence": null
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/06",
+      "category": "indexability",
+      "where": "https://outreach.aditya07.me/sitemap.xml",
+      "message": "`<priority>` / `<changefreq>` are ignored by Google. They only make the file bigger.",
+      "evidence": null
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/01",
+      "category": "indexability",
+      "where": "/",
+      "message": "Canonical points elsewhere (https://outreach.aditya07.me/). Intentional for a variant; a bug if this page should stand on its own.",
+      "evidence": {
+        "canonical": "https://outreach.aditya07.me/"
+      }
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/08",
+      "category": "structured",
+      "where": "/",
+      "message": "A JSON-LD node has no `@type`.",
+      "evidence": null
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "challenged": false,
+      "title": "Outreach AI – AI Job Application & Recruiter Email Automation",
+      "canonical": "https://outreach.aditya07.me/",
+      "words": 385
+    }
+  ]
+}

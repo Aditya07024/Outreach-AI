@@ -1,0 +1,266 @@
+[
+  {
+    "slug": "how-to-write-email-to-recruiter-for-job",
+    "title": "How to Write an Email to a Recruiter for a Job (With Real Examples)",
+    "metaTitle": "How to Write an Email to a Recruiter for a Job | Outreach AI Guide",
+    "metaDescription": "Learn how to write high-converting emails to corporate recruiters and hiring managers. Includes proven subject lines, structure, templates, and follow-up rules.",
+    "category": "Recruiter Outreach",
+    "author": {
+      "name": "Aditya Sharma",
+      "role": "Founder & Full-Stack Architect, Outreach AI",
+      "url": "https://aditya07.me"
+    },
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "readTime": "7 min read",
+    "primaryKeyword": "how to write an email to a recruiter for a job",
+    "secondaryKeywords": [
+      "email recruiter for job",
+      "recruiter cold email template",
+      "contacting recruiters directly",
+      "job outreach message"
+    ],
+    "summary": "A comprehensive, practical guide on how to pitch yourself to hiring managers and corporate talent acquisition specialists without sounding desperate or robotic.",
+    "tags": [
+      "Recruiter Outreach",
+      "Career Advice",
+      "Cold Email",
+      "Templates"
+    ],
+    "faqs": [
+      {
+        "question": "How long should an email to a recruiter be?",
+        "answer": "Aim for 80 to 150 words. Recruiters review hundreds of candidate messages daily; concise emails respecting their time receive significantly higher reply rates."
+      },
+      {
+        "question": "Should I attach my resume on the first email?",
+        "answer": "Yes, attach a clean, ATS-friendly PDF resume (under 5MB). If the recruiter is interested, having immediate access to your credentials removes friction."
+      },
+      {
+        "question": "When is the best time to email a recruiter?",
+        "answer": "Tuesday through Thursday between 8:00 AM and 10:00 AM in the recruiter’s local timezone yields the highest open and response rates."
+      }
+    ],
+    "content": "\n## Why Direct Recruiter Emails Beat Job Boards\n\nApplying through public job portals often feels like sending your resume into a black hole. When a single job posting on LinkedIn or Indeed receives over 500 applications in 48 hours, applicant tracking systems (ATS) and overwhelmed recruiting coordinators filter out qualified candidates based on arbitrary keyword matches.\n\nReaching out directly to the recruiter or hiring manager bypasses the queue and places your qualifications directly in front of the human decision-maker.\n\n---\n\n## The 4-Part Structure of a High-Converting Recruiter Email\n\nA successful cold email to a recruiter should never read like a generic cover letter. It requires four precise components:\n\n### 1. A High-Context Subject Line\nRecruiters search their inboxes by job title and requisition number. Avoid vague subjects like *\"Inquiry\"* or *\"Job Opportunity\"*. Instead, use a structured formula:\n\n> **Formula:** `[Job Title] Application & Referral — [Your Full Name]`  \n> *Example:* `Senior Backend Engineer (Req #4021) — Aditya Sharma`\n\n### 2. The Hook (Lines 1–2)\nImmediately establish relevance. State which role you are interested in and explain how you discovered their team:\n> *\"I noticed your engineering team at Acme Corp is expanding its distributed streaming pipeline and currently hiring a Senior Backend Engineer.\"*\n\n### 3. The Core Value Proposition (Lines 3–5)\nHighlight two quantifiable achievements from your background that directly solve the team's engineering or business challenges:\n> *\"Over the past three years at FinTech Co, I re-architected our transaction ingestion service using Go and PostgreSQL, reducing p99 latency by 42% and processing $10M+ in daily volume.\"*\n\n### 4. A Low-Friction Call-to-Action (Line 6)\nDo not ask for a 30-minute interview immediately. Propose a brief, low-pressure introductory touchpoint:\n> *\"I have attached my resume below. Do you have 10 minutes next Tuesday morning for a brief introductory phone call?\"*\n\n---\n\n## Battle-Tested Email Templates\n\n### Template 1: Experienced Professional to In-House Recruiter\n```text\nSubject: Senior Frontend Engineer — Application & Introduction — Alex Chen\n\nHi [Recruiter First Name],\n\nI saw Acme Corp is currently scaling its customer dashboard team and hiring a Senior Frontend Engineer.\n\nOver the past four years at CloudScale, I led the migration of our monolithic client app to React and Vite, cutting initial bundle size by 65% and improving LCP from 3.8s to 1.2s across 250,000 monthly active users.\n\nGiven Acme's recent focus on real-time data visualization, I would love to connect. I have attached my resume for your review. Would you be open to a 10-minute introductory call next week?\n\nBest regards,\nAlex Chen\n[LinkedIn Profile] | [GitHub/Portfolio]\n```\n\n### Template 2: New Graduate / Career Switcher to Hiring Manager\n```text\nSubject: Junior Full-Stack Engineer Candidate — [Your Name]\n\nHi [Hiring Manager First Name],\n\nI have followed your engineering team's open-source contributions to Postgres tooling over the past year. I noticed your team is looking for a Junior Full-Stack Engineer.\n\nRecently, I built [Project Name], an open-source background job worker built in TypeScript and Redis that processes 10,000 simulated jobs/min with automated retries.\n\nI have attached my resume and would welcome the chance to briefly discuss how my background matches your open role. Do you have 10 minutes available this Thursday?\n\nWarm regards,\n[Your Name]\n```\n\n---\n\n## 3 Critical Mistakes to Avoid\n\n1. **Writing More than 200 Words:** Long paragraphs signal a lack of communication discipline. Keep your pitch scannable in under 15 seconds.\n2. **Generic Praise:** Saying *\"I love your company culture\"* without citing a specific product, blog post, or engineering challenge feels disingenuous.\n3. **Omitting Your Portfolio or Resume:** Forgetting attachments or links forces the recruiter to do extra work, which drops reply rates to near zero.\n\n---\n\n## How Outreach AI Automates Bespoke Outreach\nWriting 50 individual emails manually can take 15+ hours per week. [Outreach AI](https://outreach.aditya07.me) helps candidates streamline this process:\n- The [Chrome Extension](https://chromewebstore.google.com/detail/outreach-ai-%E2%80%94-email-extra/lghahidlejpibjojgiokdghjjpmkhcnc) extracts verified recruiter emails directly from LinkedIn profiles.\n- The AI personalization engine matches your uploaded PDF resume to the specific job spec to generate tailored, human-sounding drafts.\n- Emails are dispatched through your personal Gmail account with randomized delays (5–15 minutes) to protect domain reputation.\n    "
+  },
+  {
+    "slug": "how-to-find-recruiter-email-addresses",
+    "title": "How to Find Recruiter Email Addresses: 5 Proven Methods",
+    "metaTitle": "How to Find Recruiter Email Addresses | Outreach AI Guide",
+    "metaDescription": "Discover 5 reliable, ethical ways to find recruiter and hiring manager email addresses. Learn Boolean search, pattern recognition, and browser tools.",
+    "category": "Recruiter Outreach",
+    "author": {
+      "name": "Aditya Sharma",
+      "role": "Founder & Full-Stack Architect, Outreach AI",
+      "url": "https://aditya07.me"
+    },
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "readTime": "6 min read",
+    "primaryKeyword": "how to find recruiter email addresses",
+    "secondaryKeywords": [
+      "find recruiter email",
+      "find hiring manager email",
+      "recruiter contact finder",
+      "linkedin email extraction"
+    ],
+    "summary": "A technical and practical breakdown of how to identify verified business emails for recruiters at top tech companies and startups.",
+    "tags": [
+      "Email Discovery",
+      "Recruiter Outreach",
+      "Tools",
+      "Job Search"
+    ],
+    "faqs": [
+      {
+        "question": "Is it legal to find and email recruiters directly?",
+        "answer": "Yes, contacting recruiters regarding professional employment opportunities using public business emails is standard industry practice, provided you respect opt-outs and avoid spamming."
+      },
+      {
+        "question": "What is the most common corporate email format?",
+        "answer": "The most common corporate email format across tech companies is firstname.lastname@company.com (approx. 50%), followed by first@company.com (25%) and firstinitiallastname@company.com (15%)."
+      }
+    ],
+    "content": "\n## The Importance of Accurate Recruiter Contact Data\n\nFinding the right recruiter's direct inbox is half the battle in cold career outreach. While LinkedIn InMail exists, InMail messages often sit unread in secondary message tabs. A direct email delivered to a recruiter's corporate inbox gets opened, archived, or forwarded to the hiring manager.\n\nHere are the 5 most effective methods for finding verified recruiter contact information.\n\n---\n\n## Method 1: Using Chrome Extensions for On-Page Extraction\nThe fastest and most accurate approach is using a browser extension while navigating professional profiles.\n\n- **How It Works:** As you view a recruiter or hiring manager's LinkedIn profile, the extension identifies public contact data or cross-references their corporate domain with verified email patterns.\n- **Outreach AI Companion:** The [Outreach AI Chrome Extension](https://chromewebstore.google.com/detail/outreach-ai-%E2%80%94-email-extra/lghahidlejpibjojgiokdghjjpmkhcnc) operates natively in Manifest V3, parsing active pages for business emails and directly syncing verified contacts to your campaign lists.\n\n---\n\n## Method 2: Google Advanced Boolean Operators\nGoogle indexers crawl thousands of press releases, executive summaries, and university alumni lists. You can use Google Search to uncover recruiter emails directly:\n\n```text\n\"Technical Recruiter\" AND \"@stripe.com\" -site:linkedin.com\n\"Talent Acquisition\" AND \"email\" AND \"Uber\" filetype:pdf\nsite:github.com \"recruiter at\" AND \"@gmail.com\"\n```\n\n---\n\n## Method 3: Company Email Pattern Permutation & Verification\nMost technology companies standardize their email structure across all employees. Once you identify the pattern for one employee, you can deduce the recruiter's address with high confidence:\n\n| Company Structure | Pattern Example | Frequency in Tech |\n| :--- | :--- | :---: |\n| First.Last | `sarah.connor@acme.com` | ~52% |\n| First Name | `sarah@acme.com` | ~26% |\n| First Initial + Last | `sconnor@acme.com` | ~14% |\n| First + Last Initial | `sarahc@acme.com` | ~8% |\n\nOnce you generate the candidate address, verify it using a mail server ping or MX record validator before sending to prevent email bounces.\n\n---\n\n## Method 4: Company GitHub Organizations & Open Source Contributors\nEngineering leaders and recruiters frequently participate in company GitHub repositories. Commit metadata often includes author email addresses:\n```bash\ngit log --format='%an <%ae>' | grep -i \"company.com\" | head -n 10\n```\nThis technique is particularly valuable when seeking contact details for engineering directors and VPs of Engineering.\n\n---\n\n## Method 5: AngelList / Wellfound & Crunchbase Team Pages\nStartup founders and early recruiters often list their direct contacts on startup directories:\n- Inspect company profiles on Wellfound (formerly AngelList Talent).\n- Check Crunchbase team listings and funding announcement contacts.\n    "
+  },
+  {
+    "slug": "personalized-job-application-emails",
+    "title": "How to Write Personalized Job Application Emails That Get Replies",
+    "metaTitle": "How to Write Personalized Job Application Emails | Outreach AI",
+    "metaDescription": "Step-by-step framework to write personalized job application emails that stand out. Learn how to map your resume achievements to specific job requirements.",
+    "category": "Job Application Emails",
+    "author": {
+      "name": "Aditya Sharma",
+      "role": "Founder & Full-Stack Architect, Outreach AI",
+      "url": "https://aditya07.me"
+    },
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "readTime": "6 min read",
+    "primaryKeyword": "personalized job application emails",
+    "secondaryKeywords": [
+      "cold email for job application",
+      "custom job email",
+      "personalized outreach to hiring manager",
+      "job application pitch"
+    ],
+    "summary": "How to transition from sending 100 generic job applications to 20 hyper-targeted, high-converting personalized emails.",
+    "tags": [
+      "Job Application",
+      "Personalization",
+      "Career Growth",
+      "Writing"
+    ],
+    "content": "\n## The Fallacy of the Numbers Game in Job Searching\n\nMany job seekers believe applying for jobs is purely a numbers game: send 500 identical applications, hope that an algorithm shortlists 1%, and land 2 interviews.\n\nThe reality in modern tech hiring is that **hyper-personalized outreach converts at 15% to 25%**, whereas generic blast applications convert at less than 1%.\n\nPersonalization is not just inserting the recipient's first name; it is demonstrating proof of work and empathy for the team's engineering challenges.\n\n---\n\n## The 3 Pillars of True Personalization\n\n### 1. The Engineering Pain Point\nDon't say *\"I am impressed by your company's mission.\"* Say:\n> *\"I noticed your infrastructure team recently published a post about migrating from single-node Redis to distributed KeyDB clusters to reduce memory overhead.\"*\n\n### 2. Quantified Evidence from Past Work\nMap your background directly to their tech stack:\n> *\"At my previous startup, I resolved a similar challenge by profiling memory allocations in our Go microservices, reducing garbage collection pauses from 40ms to 8ms.\"*\n\n### 3. Clear Availability\nMake it trivial for the recipient to respond:\n> *\"I am available for a brief phone conversation any weekday between 9:00 AM and 1:00 PM EST.\"*\n    "
+  },
+  {
+    "slug": "how-to-follow-up-with-recruiters",
+    "title": "How to Follow Up with Recruiters After Applying: Timing, Templates & Etiquette",
+    "metaTitle": "How to Follow Up with Recruiters After Applying | Outreach AI",
+    "metaDescription": "Learn exactly when and how to follow up with recruiters after applying for a job. Includes 3 follow-up templates, spacing rules, and etiquette guidelines.",
+    "category": "Recruiter Outreach",
+    "author": {
+      "name": "Aditya Sharma",
+      "role": "Founder & Full-Stack Architect, Outreach AI",
+      "url": "https://aditya07.me"
+    },
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "readTime": "5 min read",
+    "primaryKeyword": "how to follow up with recruiters",
+    "secondaryKeywords": [
+      "follow up email to recruiter",
+      "following up on job application",
+      "recruiter follow up template",
+      "job application follow up etiquette"
+    ],
+    "summary": "Master the subtle art of the professional follow-up. Learn how to remind recruiters about your application without being annoying or aggressive.",
+    "tags": [
+      "Follow Up",
+      "Recruiter Outreach",
+      "Templates",
+      "Etiquette"
+    ],
+    "content": "\n## Why Following Up Doubles Your Interview Rate\n\nOver 60% of recruiter replies occur on the **first follow-up email**, not the initial outreach. Recruiters receive hundreds of inbound messages every day. An unopened email on Monday is often pushed off the first screen by Tuesday morning.\n\nA polite, value-added follow-up demonstrates persistence, interest, and professional discipline.\n\n---\n\n## The Ideal Follow-Up Cadence\n\n- **First Follow-up:** 4 to 5 business days after your initial message.\n- **Second Follow-up:** 6 to 8 business days after your first follow-up.\n- **The \"Polite Close\" (Final Touch):** 10 business days after the second follow-up.\n- **Rule:** Never send more than 3 follow-up emails if you receive no response. Respect the recruiter's inbox.\n\n---\n\n## 3 Tested Follow-up Templates\n\n### Follow-Up #1: The Gentle Value Bump (Day 5)\n```text\nHi [Recruiter First Name],\n\nI wanted to quickly follow up on my note from last week regarding the [Job Title] role.\n\nSince sending my note, I published a short technical breakdown of how our team scaled our PostgreSQL database to 50M records: [Link].\n\nI would love to connect briefly whenever your schedule allows. Resume is still attached below.\n\nBest regards,\n[Your Name]\n```\n\n### Follow-Up #2: The Candidate Update (Day 11)\n```text\nHi [Recruiter First Name],\n\nI am writing to briefly check in regarding the status of the [Job Title] position at [Company Name].\n\nI am currently in active conversations with two other teams, but Acme Corp remains my primary preference given your focus on developer tools.\n\nIf you have 10 minutes this week, I would welcome the chance to introduce myself.\n\nWarm regards,\n[Your Name]\n```\n    "
+  },
+  {
+    "slug": "automate-job-outreach-using-ai",
+    "title": "How to Automate Job Outreach Using AI: The Modern Candidate Playbook",
+    "metaTitle": "How to Automate Job Outreach Using AI | Outreach AI Playbook",
+    "metaDescription": "Learn how modern job seekers use generative AI, browser extensions, and Gmail automation to send tailored career outreach at scale without spamming.",
+    "category": "AI Email Automation",
+    "author": {
+      "name": "Aditya Sharma",
+      "role": "Founder & Full-Stack Architect, Outreach AI",
+      "url": "https://aditya07.me"
+    },
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "readTime": "8 min read",
+    "primaryKeyword": "automate job outreach using ai",
+    "secondaryKeywords": [
+      "ai job application automation",
+      "ai cold email generator",
+      "automate recruiter emails",
+      "outreach ai playbook"
+    ],
+    "summary": "A step-by-step guide to building an automated, ethical job outreach pipeline using modern generative AI and secure email integrations.",
+    "tags": [
+      "AI Automation",
+      "Job Search",
+      "Productivity",
+      "Tools"
+    ],
+    "content": "\n## The Shift from Manual Application Grinds to AI Pipelines\n\nIn 2026, top candidates do not spend 4 hours a day manually copy-pasting their resumes into corporate portals. Instead, they operate structured outbound funnels:\n1. Extracting decision-maker emails using companion extensions.\n2. Generating customized application pitches using LLMs trained on their background.\n3. Queueing automated delivery through personal Gmail accounts with randomized intervals.\n\n---\n\n## Building Your 5-Step AI Outreach Funnel\n\n### Step 1: Define Target Segments\nSegment your target companies into clear tiers:\n- Tier 1: Top 10 target companies (high personalization).\n- Tier 2: Series A/B growth startups hiring actively.\n- Tier 3: Established mid-market companies.\n\n### Step 2: Extract Recruiter Contacts via Chrome MV3\nUsing [Outreach AI](https://outreach.aditya07.me), visit company team pages and recruiter profiles on LinkedIn. The extension extracts verified corporate emails and syncs them to your campaign list in real-time.\n\n### Step 3: Train the LLM on Your Real Resume\nProvide your actual resume and key project achievements. Prompt the AI to identify overlap between your accomplishments and the target job description.\n\n### Step 4: Configure Safe Sending Limits\nNever blast 100 emails at once. Set your daily sending cap to **30–50 emails/day** with **5 to 15 minute randomized delays** to maintain a 99%+ deliverability score.\n    "
+  },
+  {
+    "slug": "ai-email-generator-vs-manual-writing",
+    "title": "AI Email Generator vs Manual Cold Outreach: Data, Speed & Response Rates",
+    "metaTitle": "AI Email Generator vs Manual Email Writing | Outreach AI Comparison",
+    "metaDescription": "Comparing AI-generated cold emails with manual email drafting. Analyze response rates, time investment, personalization depth, and deliverability.",
+    "category": "Cold Email Writing",
+    "author": {
+      "name": "Aditya Sharma",
+      "role": "Founder & Full-Stack Architect, Outreach AI",
+      "url": "https://aditya07.me"
+    },
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "readTime": "6 min read",
+    "primaryKeyword": "ai email generator vs manual email writing",
+    "secondaryKeywords": [
+      "ai cold email vs manual",
+      "email generator response rates",
+      "automated email personalization",
+      "ai outreach comparison"
+    ],
+    "summary": "An objective, data-backed comparison between manual job application drafting and AI-assisted email generation.",
+    "tags": [
+      "Comparison",
+      "AI Email",
+      "Productivity",
+      "Writing"
+    ],
+    "content": "\n## The Dilemma: Quality vs. Velocity\n\nEvery job seeker faces an uncomfortable trade-off:\n- **Pure Manual Writing:** Takes 20–30 minutes per email. Results in high personalization, but limits outreach to 3–4 emails per day.\n- **Copy-Paste Templates:** Takes 2 minutes per email. Results in near-zero response rates and high spam risk.\n- **AI-Assisted Hybrid Outreach:** Takes 30 seconds per email. Ingests candidate resume facts and job requirements to generate tailored, human-sounding messages with high velocity.\n\n---\n\n## Side-by-Side Comparison Matrix\n\n| Factor | Manual Writing | Generic Template Blasts | AI-Assisted (Outreach AI) |\n| :--- | :---: | :---: | :---: |\n| **Time per Email** | 20–30 minutes | 1–2 minutes | **30 seconds** |\n| **Weekly Output** | 15–20 emails | 200 emails | **100–150 emails** |\n| **Average Open Rate** | 65% | 18% | **62%** |\n| **Average Reply Rate** | 18% | 1.5% | **16%** |\n| **Interview Conversion** | High | Extremely Low | **High** |\n| **Spam Filter Risk** | Zero | Severe | **Near-Zero (Delayed Queue)** |\n    "
+  },
+  {
+    "slug": "recruiter-outreach-strategy-guide",
+    "title": "How to Build an Effective Recruiter Outreach Strategy from Scratch",
+    "metaTitle": "Recruiter Outreach Strategy Guide | Outreach AI Framework",
+    "metaDescription": "A complete framework for building an end-to-end recruiter outreach system. Learn targeting, list building, messaging cadences, and tracking.",
+    "category": "Job Search Productivity",
+    "author": {
+      "name": "Aditya Sharma",
+      "role": "Founder & Full-Stack Architect, Outreach AI",
+      "url": "https://aditya07.me"
+    },
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "readTime": "7 min read",
+    "primaryKeyword": "recruiter outreach strategy",
+    "secondaryKeywords": [
+      "job search outreach strategy",
+      "recruiter networking strategy",
+      "job hunting system",
+      "outreach campaign management"
+    ],
+    "summary": "How to treat your job search like an outbound enterprise sales campaign, tracking leads, conversion stages, and response metrics.",
+    "tags": [
+      "Strategy",
+      "Job Search",
+      "System Design",
+      "Recruiter Outreach"
+    ],
+    "content": "\n## Treating Your Job Search Like an Enterprise Pipeline\n\nThe most successful job seekers do not view job hunting as an emotional lottery. They view it as an **outbound pipeline**:\n- Total Prospects Sourced $\rightarrow$\n- Emails Delivered $\rightarrow$\n- Inbound Responses $\rightarrow$\n- Recruiter Phone Screens $\rightarrow$\n- Technical Interviews $\rightarrow$\n- Job Offers.\n\nWhen you track metrics at each stage of the funnel, you can isolate exactly where your process breaks down.\n\n---\n\n## 4 Stages of the Recruiter Outreach Engine\n\n1. **Target Account List (TAL):** Identify 50 companies with verified funding, hiring budgets, and stack alignment.\n2. **Contact Discovery:** Map 2–3 contacts per company (e.g., Lead Recruiter, Engineering Manager, VP of Tech).\n3. **Contextual Engagement:** Dispatch tailored emails referencing specific open requisitions.\n4. **Active Pipeline Review:** Track open rates, replies, and follow-up dates in a centralized dashboard.\n    "
+  },
+  {
+    "slug": "common-mistakes-emailing-recruiters",
+    "title": "7 Critical Mistakes to Avoid When Emailing Recruiters (And What to Do Instead)",
+    "metaTitle": "7 Mistakes to Avoid When Emailing Recruiters | Outreach AI",
+    "metaDescription": "Avoid these 7 common mistakes when emailing recruiters for jobs. Learn why generic greetings, missing resumes, and aggressive follow-ups kill reply rates.",
+    "category": "LinkedIn Networking",
+    "author": {
+      "name": "Aditya Sharma",
+      "role": "Founder & Full-Stack Architect, Outreach AI",
+      "url": "https://aditya07.me"
+    },
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "readTime": "6 min read",
+    "primaryKeyword": "mistakes when emailing recruiters",
+    "secondaryKeywords": [
+      "recruiter email mistakes",
+      "cold email job mistakes",
+      "why recruiters ignore emails",
+      "job outreach tips"
+    ],
+    "summary": "The top 7 missteps that cause recruiters to instantly archive candidate emails, and practical fixes to ensure your message gets read.",
+    "tags": [
+      "Mistakes",
+      "Recruiter Outreach",
+      "Career Advice",
+      "Best Practices"
+    ],
+    "content": "\n## Why Do Recruiters Ignore Cold Emails?\n\nCorporate recruiters review hundreds of candidate inquiries every week. Most rejected emails are not ignored due to a lack of talent—they are ignored because of avoidable communication errors.\n\nHere are the 7 most common mistakes candidates make, and how to fix them immediately.\n\n---\n\n### Mistake 1: The Generic \"Dear Hiring Manager\" Greeting\n- **The Error:** Addressing someone as *\"Dear Sir/Madam\"* or *\"Dear Hiring Manager\"* proves you sent a bulk blast.\n- **The Fix:** Address the recruiter by their first name: *\"Hi Sarah,\"*.\n\n### Mistake 2: Writing a 500-Word Essay\n- **The Error:** Copy-pasting your entire life story into the email body.\n- **The Fix:** Keep the email between 80 and 150 words. Recruiters read emails on mobile devices; if they have to scroll three times, they will archive it.\n\n### Mistake 3: Asking for a Job Instead of Offering Value\n- **The Error:** *\"Please give me an opportunity at your company.\"*\n- **The Fix:** Frame your email around what you can solve: *\"I built high-throughput message brokers in Go and noticed your team is hiring for your core data pipeline.\"*\n\n### Mistake 4: Missing or Inaccessible Resumes\n- **The Error:** Linking to a Google Drive file that requires permission access.\n- **The Fix:** Attach a direct PDF file (under 5MB).\n\n### Mistake 5: Aggressive or Impatient Follow-ups\n- **The Error:** Following up 24 hours later asking *\"Did you see my email?\"*\n- **The Fix:** Wait at least 4 to 5 business days before sending a polite, value-added follow-up note.\n\n### Mistake 6: Forgetting to Mention the Specific Role\n- **The Error:** Asking *\"Are there any open roles for me?\"*\n- **The Fix:** Reference the specific Job Requisition ID or exact title from their careers page.\n\n### Mistake 7: Blasting Hundreds of Emails Simultaneously\n- **The Error:** Using bulk newsletter senders that land your personal email on spam blacklists.\n- **The Fix:** Use a staggered queue tool like [Outreach AI](https://outreach.aditya07.me) with randomized 5–15 minute delays.\n    "
+  }
+]

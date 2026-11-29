@@ -91,7 +91,7 @@ export class AutoScrollController {
     } catch (error) {
       console.error('[AutoScroll] Error during execution loop:', error);
     } finally {
-      const currentState: AutoScrollState = this.state;
+      const currentState = this.state as string;
       if (currentState !== 'stopped' && currentState !== 'idle') {
         this.stopAutoScroll();
       }

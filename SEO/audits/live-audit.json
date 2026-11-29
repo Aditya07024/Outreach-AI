@@ -1,0 +1,653 @@
+{
+  "tool": "2.2.1",
+  "origin": "https://outreach.aditya07.me",
+  "generatedAt": "2026-11-28T11:48:08.136Z",
+  "durationMs": 962,
+  "tlsVerified": true,
+  "pagesFetched": 4,
+  "sitemapUrlCount": 4,
+  "sitemapUrlsVisited": 4,
+  "score": {
+    "total": 34,
+    "pagesScored": 4,
+    "pagesCappedByP1": 0,
+    "sitePenalty": 49,
+    "breakdown": [
+      {
+        "category": "Indexability & crawl foundation",
+        "P1": 0,
+        "P2": 0,
+        "P3": 4,
+        "pointsLost": 2.5
+      },
+      {
+        "category": "Rendering & mobile parity",
+        "P1": 4,
+        "P2": 4,
+        "P3": 0,
+        "pointsLost": 54
+      },
+      {
+        "category": "Structured data",
+        "P1": 0,
+        "P2": 0,
+        "P3": 0,
+        "pointsLost": 0
+      },
+      {
+        "category": "Metadata quality",
+        "P1": 0,
+        "P2": 1,
+        "P3": 1,
+        "pointsLost": 2
+      },
+      {
+        "category": "Internationalization",
+        "P1": 0,
+        "P2": 0,
+        "P3": 0,
+        "pointsLost": 0
+      },
+      {
+        "category": "Headings, semantics & links",
+        "P1": 0,
+        "P2": 4,
+        "P3": 4,
+        "pointsLost": 8
+      },
+      {
+        "category": "Images",
+        "P1": 0,
+        "P2": 0,
+        "P3": 0,
+        "pointsLost": 0
+      }
+    ]
+  },
+  "geo": {
+    "total": 15,
+    "rows": [
+      {
+        "category": "AI crawler configuration",
+        "max": 20,
+        "points": 0,
+        "basis": "no explicit AI-crawler position in robots.txt"
+      },
+      {
+        "category": "Extractable rendering",
+        "max": 20,
+        "points": 0,
+        "basis": "0/4 pages carry their own subject in the raw HTML"
+      },
+      {
+        "category": "Extractable content structure",
+        "max": 15,
+        "points": 0,
+        "basis": "0/4 pages have ≥2 h2/h3 and a list or table (heuristic — whether sections lead with a direct answer needs a reader)",
+        "heuristic": true
+      },
+      {
+        "category": "Entity authority",
+        "max": 20,
+        "points": 0,
+        "basis": "homepage: no Organization/Person entity, 0 sameAs link(s), no WebSite node — About page and author bylines still need a human check"
+      },
+      {
+        "category": "Classic-SEO prerequisite",
+        "max": 15,
+        "points": 5,
+        "basis": "round(SEO Score 34 × 0.15)"
+      },
+      {
+        "category": "No wasted/counterproductive GEO effort",
+        "max": 10,
+        "points": 10,
+        "basis": "not measurable by fetching pages — awarded provisionally; verify no unsourced 'AI SEO' tactics were shipped",
+        "heuristic": true
+      }
+    ],
+    "capped": true
+  },
+  "contentSignal": null,
+  "crawlers": [
+    {
+      "name": "Googlebot",
+      "kind": "search",
+      "engine": "Google (and Brave, which follows Googlebot rules)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Bingbot",
+      "kind": "search",
+      "engine": "Bing, plus DuckDuckGo and Yahoo results (largely Bing-sourced) and Copilot answers built on Bing",
+      "crawlDelayFromDefault": true,
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "YandexBot",
+      "kind": "search",
+      "engine": "Yandex",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Applebot",
+      "kind": "search",
+      "engine": "Apple — Siri, Spotlight, Safari Suggestions",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "DuckDuckBot",
+      "kind": "search",
+      "engine": "DuckDuckGo's own crawler",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Baiduspider",
+      "kind": "search",
+      "engine": "Baidu",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Yeti",
+      "kind": "search",
+      "engine": "Naver",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "SeznamBot",
+      "kind": "search",
+      "engine": "Seznam",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "OAI-SearchBot",
+      "kind": "ai-search",
+      "engine": "ChatGPT search",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "ChatGPT-User",
+      "kind": "ai-user",
+      "engine": "ChatGPT, fetching on a user's request",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "GPTBot",
+      "kind": "ai-training",
+      "engine": "OpenAI model training",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Claude-SearchBot",
+      "kind": "ai-search",
+      "engine": "Claude search",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Claude-User",
+      "kind": "ai-user",
+      "engine": "Claude, fetching on a user's request",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "ClaudeBot",
+      "kind": "ai-training",
+      "engine": "Anthropic model training",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "PerplexityBot",
+      "kind": "ai-search",
+      "engine": "Perplexity search index",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Perplexity-User",
+      "kind": "ai-user",
+      "engine": "Perplexity, fetching on a user's request",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Google-Extended",
+      "kind": "ai-training",
+      "engine": "Gemini training & grounding (not Search)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Applebot-Extended",
+      "kind": "ai-training",
+      "engine": "Apple model training (not Siri/Spotlight)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Meta-ExternalAgent",
+      "kind": "ai-training",
+      "engine": "Meta model training",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Meta-WebIndexer",
+      "kind": "ai-search",
+      "engine": "Meta AI search results and citations",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Meta-ExternalFetcher",
+      "kind": "ai-user",
+      "engine": "Meta AI, fetching on a user's request (may bypass robots.txt)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Amazonbot",
+      "kind": "ai-training",
+      "engine": "Amazon products and services; may train Amazon AI models",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Amzn-SearchBot",
+      "kind": "ai-search",
+      "engine": "Alexa and Amazon search experiences (not AI training)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Amzn-User",
+      "kind": "ai-user",
+      "engine": "Alexa, fetching on a user's request",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "CCBot",
+      "kind": "ai-training",
+      "engine": "Common Crawl (feeds many models)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "Bytespider",
+      "kind": "ai-training",
+      "engine": "ByteDance model training",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "DuckAssistBot",
+      "kind": "ai-search",
+      "engine": "DuckDuckGo AI answers",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "MistralAI-User",
+      "kind": "ai-user",
+      "engine": "Mistral Vibe, fetching on a user's request",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "MistralAI-Index",
+      "kind": "ai-search",
+      "engine": "Mistral search index (not AI training)",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    },
+    {
+      "name": "MistralAI-Training",
+      "kind": "ai-training",
+      "engine": "Mistral model training",
+      "via": "*",
+      "explicit": false,
+      "allowedRoot": true,
+      "crawlDelay": null
+    }
+  ],
+  "findings": [
+    {
+      "severity": "P1",
+      "doc": "docs/13",
+      "category": "rendering",
+      "where": "https://outreach.aditya07.me/seo-audit-nonexistent-mx0cjein",
+      "message": "Missing page answers 200 — a soft 404. Google drops the URL and, over time, discounts the template. Check for a `loading.tsx`/Suspense boundary above the segment that turns the refusal into a 200 shell.",
+      "evidence": {
+        "status": 200,
+        "title": "Outreach AI – AI Job Application Email Automation"
+      }
+    },
+    {
+      "severity": "P1",
+      "doc": "docs/13",
+      "category": "rendering",
+      "where": "https://outreach.aditya07.me/support/seo-audit-nonexistent-mx0cjekl",
+      "message": "Missing page answers 200 — a soft 404. Google drops the URL and, over time, discounts the template. Check for a `loading.tsx`/Suspense boundary above the segment that turns the refusal into a 200 shell.",
+      "evidence": {
+        "status": 200,
+        "title": "Outreach AI – AI Job Application Email Automation"
+      }
+    },
+    {
+      "severity": "P1",
+      "doc": "docs/13",
+      "category": "rendering",
+      "where": "https://outreach.aditya07.me/privacy/seo-audit-nonexistent-mx0cjem1",
+      "message": "Missing page answers 200 — a soft 404. Google drops the URL and, over time, discounts the template. Check for a `loading.tsx`/Suspense boundary above the segment that turns the refusal into a 200 shell.",
+      "evidence": {
+        "status": 200,
+        "title": "Outreach AI – AI Job Application Email Automation"
+      }
+    },
+    {
+      "severity": "P1",
+      "doc": "docs/13",
+      "category": "rendering",
+      "where": "https://outreach.aditya07.me/terms/seo-audit-nonexistent-mx0cjenq",
+      "message": "Missing page answers 200 — a soft 404. Google drops the URL and, over time, discounts the template. Check for a `loading.tsx`/Suspense boundary above the segment that turns the refusal into a 200 shell.",
+      "evidence": {
+        "status": 200,
+        "title": "Outreach AI – AI Job Application Email Automation"
+      }
+    },
+    {
+      "severity": "P2",
+      "doc": "docs/05",
+      "category": "rendering",
+      "where": "/terms",
+      "message": "The raw HTML does not contain this page's own subject (\"Outreach AI\") — only 0 words, all of it site chrome. The content arrives with JavaScript, and most AI crawlers never run any.",
+      "evidence": {
+        "sample": ""
+      }
+    },
+    {
+      "severity": "P2",
+      "doc": "docs/04",
+      "category": "links",
+      "where": "/terms",
+      "message": "No crawlable internal `<a href>` links. Router `onClick` handlers do not build a link graph.",
+      "evidence": null
+    },
+    {
+      "severity": "P2",
+      "doc": "docs/05",
+      "category": "rendering",
+      "where": "/support",
+      "message": "The raw HTML does not contain this page's own subject (\"Outreach AI\") — only 0 words, all of it site chrome. The content arrives with JavaScript, and most AI crawlers never run any.",
+      "evidence": {
+        "sample": ""
+      }
+    },
+    {
+      "severity": "P2",
+      "doc": "docs/04",
+      "category": "links",
+      "where": "/support",
+      "message": "No crawlable internal `<a href>` links. Router `onClick` handlers do not build a link graph.",
+      "evidence": null
+    },
+    {
+      "severity": "P2",
+      "doc": "docs/05",
+      "category": "rendering",
+      "where": "/privacy",
+      "message": "The raw HTML does not contain this page's own subject (\"Outreach AI\") — only 0 words, all of it site chrome. The content arrives with JavaScript, and most AI crawlers never run any.",
+      "evidence": {
+        "sample": ""
+      }
+    },
+    {
+      "severity": "P2",
+      "doc": "docs/04",
+      "category": "links",
+      "where": "/privacy",
+      "message": "No crawlable internal `<a href>` links. Router `onClick` handlers do not build a link graph.",
+      "evidence": null
+    },
+    {
+      "severity": "P2",
+      "doc": "docs/05",
+      "category": "rendering",
+      "where": "/",
+      "message": "The raw HTML does not contain this page's own subject (\"Outreach AI\") — only 0 words, all of it site chrome. The content arrives with JavaScript, and most AI crawlers never run any.",
+      "evidence": {
+        "sample": ""
+      }
+    },
+    {
+      "severity": "P2",
+      "doc": "docs/04",
+      "category": "links",
+      "where": "/",
+      "message": "No crawlable internal `<a href>` links. Router `onClick` handlers do not build a link graph.",
+      "evidence": null
+    },
+    {
+      "severity": "P2",
+      "doc": "docs/01",
+      "category": "metadata",
+      "where": "/",
+      "message": "4 pages share the title \"Outreach AI – AI Job Application Email Automation\". Near-duplicate pages compete with each other and invite Google to pick its own canonical.",
+      "evidence": {
+        "pages": [
+          "/",
+          "/support",
+          "/privacy",
+          "/terms"
+        ]
+      }
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/10",
+      "category": "geo",
+      "where": "/robots.txt",
+      "message": "robots.txt takes no explicit position on AI crawlers. Training, AI-search and user-triggered fetching are three different decisions; defaulting silently is not one of them.",
+      "evidence": null
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/06",
+      "category": "indexability",
+      "where": "https://outreach.aditya07.me/sitemap.xml",
+      "message": "`<priority>` / `<changefreq>` are ignored by Google. They only make the file bigger.",
+      "evidence": null
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/01",
+      "category": "indexability",
+      "where": "/terms",
+      "message": "Canonical points elsewhere (https://outreach.aditya07.me/). Intentional for a variant; a bug if this page should stand on its own.",
+      "evidence": {
+        "canonical": "https://outreach.aditya07.me/"
+      }
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/04",
+      "category": "links",
+      "where": "/terms",
+      "message": "No `<h1>`.",
+      "evidence": null
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/01",
+      "category": "indexability",
+      "where": "/support",
+      "message": "Canonical points elsewhere (https://outreach.aditya07.me/). Intentional for a variant; a bug if this page should stand on its own.",
+      "evidence": {
+        "canonical": "https://outreach.aditya07.me/"
+      }
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/04",
+      "category": "links",
+      "where": "/support",
+      "message": "No `<h1>`.",
+      "evidence": null
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/01",
+      "category": "indexability",
+      "where": "/privacy",
+      "message": "Canonical points elsewhere (https://outreach.aditya07.me/). Intentional for a variant; a bug if this page should stand on its own.",
+      "evidence": {
+        "canonical": "https://outreach.aditya07.me/"
+      }
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/04",
+      "category": "links",
+      "where": "/privacy",
+      "message": "No `<h1>`.",
+      "evidence": null
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/04",
+      "category": "links",
+      "where": "/",
+      "message": "No `<h1>`.",
+      "evidence": null
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/01",
+      "category": "metadata",
+      "where": "/",
+      "message": "4 pages share one meta description.",
+      "evidence": {
+        "pages": [
+          "/",
+          "/support",
+          "/privacy",
+          "/terms"
+        ]
+      }
+    },
+    {
+      "severity": "P3",
+      "doc": "docs/10",
+      "category": "geo",
+      "where": "/",
+      "message": "The homepage declares no `Organization` or `Person` entity in JSON-LD. Answer engines resolve *who* is speaking from it, and `sameAs` on it is the highest-leverage GEO addition.",
+      "evidence": null
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "challenged": false,
+      "title": "Outreach AI – AI Job Application Email Automation",
+      "canonical": "https://outreach.aditya07.me/",
+      "words": 0
+    },
+    {
+      "path": "/support",
+      "status": 200,
+      "challenged": false,
+      "title": "Outreach AI – AI Job Application Email Automation",
+      "canonical": "https://outreach.aditya07.me/",
+      "words": 0
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "challenged": false,
+      "title": "Outreach AI – AI Job Application Email Automation",
+      "canonical": "https://outreach.aditya07.me/",
+      "words": 0
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "challenged": false,
+      "title": "Outreach AI – AI Job Application Email Automation",
+      "canonical": "https://outreach.aditya07.me/",
+      "words": 0
+    }
+  ]
+}

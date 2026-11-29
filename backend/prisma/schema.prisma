@@ -1,40 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-generator client {
-  provider = "prisma-client-js"
-}
-
 model Settings {
-  id                   Int      @id @default(1)
-  name                 String   @default("")
-  phone                String   @default("")
-  portfolio            String   @default("")
-  github               String   @default("")
-  linkedin             String   @default("")
-  preferredRole        String   @default("")
-  desiredSalary        String   @default("")
-  location             String   @default("")
-  defaultResumeId      Int?
-  customPrompt         String   @default("Write a concise and professional cold email. Mention my technical skills and internships. Keep under 150 words. Do not exaggerate.")
-  delayMin             Int      @default(300) // seconds (default min 300s / 5m for ultra safety)
-  delayMax             Int      @default(900) // seconds (default max 900s / 15m for ultra safety)
-  maxDailyLimit        Int      @default(50) // emails per day (default 50 for Personal Gmail, max safe limit 200)
-  enableWarmup         Boolean  @default(false) // automated volume warmup schedule
-  warmupStartLimit     Int      @default(5) // starting emails per day during warmup
-  warmupWeeklyIncrement Int     @default(5) // weekly email limit increase
-  warmupStartDate      DateTime @default(now()) // start timestamp for warmup week calculations
-  technicalFilter      Boolean  @default(true)
-  excludedEmails       String?  @default("")
+  id                            Int      @id @default(1)
+  name                          String   @default("")
+  phone                         String   @default("")
+  portfolio                     String   @default("")
+  github                        String   @default("")
+  linkedin                      String   @default("")
+  preferredRole                 String   @default("")
+  desiredSalary                 String   @default("")
+  location                      String   @default("")
+  defaultResumeId               Int?
+  customPrompt                  String   @default("Write a concise and professional cold email. Mention my technical skills and internships. Keep under 150 words. Do not exaggerate.")
+  delayMin                      Int      @default(60)
+  delayMax                      Int      @default(180)
+  technicalFilter               Boolean  @default(true)
+  enableWarmup                  Boolean  @default(false)
+  maxDailyLimit                 Int      @default(50)
+  warmupStartDate               DateTime @default(now())
+  warmupStartLimit              Int      @default(5)
+  warmupWeeklyIncrement         Int      @default(5)
+  domainFailureRateThreshold    Float    @default(0.3)
+  domainFailureThreshold        Int      @default(3)
+  domainMinEmailsBeforeFlagging Int      @default(3)
+  enableBounceDetection         Boolean  @default(false)
+  maxConcurrentSends            Int      @default(1)
+  maxRetryAttempts              Int      @default(3)
+  webhookSecret                 String?
+  excludedEmails                String?  @default("")
 }
 
 model GmailCredentials {
   id           Int      @id @default(1)
   email        String
-  accessToken  String   // Encrypted
-  refreshToken String?  // Encrypted
+  accessToken  String
+  refreshToken String?
   expiryDate   BigInt?
   tokenType    String?
   scope        String?
@@ -42,58 +49,58 @@ model GmailCredentials {
 }
 
 model User {
-  id           Int        @id @default(autoincrement())
-  email        String?    @unique
-  clerkId      String?    @unique
-  role         String     @default("paid_user")
-  paid         Boolean    @default(false)
+  id           Int            @id @default(autoincrement())
+  email        String?        @unique
+  role         String         @default("paid_user")
+  paid         Boolean        @default(false)
   plan         String?
   paidUntil    DateTime?
   trialEndsAt  DateTime?
-  createdAt    DateTime   @default(now())
+  createdAt    DateTime       @default(now())
   lastActiveAt DateTime?
-  resumes      Resume[]
+  clerkId      String?        @unique
   campaigns    Campaign[]
+  EmailHistory EmailHistory[]
   logs         Log[]
+  resumes      Resume[]
 }
 
 model Resume {
   id          Int        @id @default(autoincrement())
   name        String
   filePath    String?
-  fileContent String?    // Base64 encoded PDF content
+  fileContent String?
   description String?
   uploadedAt  DateTime   @default(now())
   userId      Int?
-  user        User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
   campaigns   Campaign[]
+  user        User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Campaign {
-  id              Int            @id @default(autoincrement())
-  name            String
-  description     String?
-  status          String         @default("DRAFT") // DRAFT, SENDING, PAUSED, COMPLETED
-  resumeId        Int?
-  resume          Resume?        @relation(fields: [resumeId], references: [id])
-  userId          Int?
-  user            User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  templateType    String         @default("AI_GENERATED") // AI_GENERATED, SAVED_TEMPLATE, MANUAL
-  templateSubject String?
-  templateBody    String?
-  autoSendExtension Boolean      @default(false)
-  autoRemoveGmailExtension Boolean @default(true)
-  excludedEmails  String?        @default("")
-  contacts        Contact[]
-  emailHistory    EmailHistory[]
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  id                       Int            @id @default(autoincrement())
+  name                     String
+  description              String?
+  status                   String         @default("DRAFT")
+  resumeId                 Int?
+  userId                   Int?
+  templateType             String         @default("AI_GENERATED")
+  templateSubject          String?
+  templateBody             String?
+  createdAt                DateTime       @default(now())
+  updatedAt                DateTime       @updatedAt
+  autoSendExtension        Boolean        @default(false)
+  autoRemoveGmailExtension Boolean?       @default(true)
+  excludedEmails           String?        @default("")
+  resume                   Resume?        @relation(fields: [resumeId], references: [id])
+  user                     User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contacts                 Contact[]
+  emailHistory             EmailHistory[]
 }
 
 model Contact {
   id              Int            @id @default(autoincrement())
   campaignId      Int
-  campaign        Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   email           String
   firstName       String?
   lastName        String?
@@ -104,12 +111,21 @@ model Contact {
   linkedin        String?
   country         String?
   isTechnical     Boolean        @default(false)
-  status          String         @default("PENDING") // PENDING, GENERATING, READY_TO_SEND, SENT, FAILED, SKIPPED
-  duplicateStatus String?        // "NONE", "DUPLICATE_EMAIL", "DUPLICATE_COMPANY", "PREVIOUS_CAMPAIGN"
+  status          String         @default("PENDING")
+  duplicateStatus String?
   emailSubject    String?
   emailBody       String?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+  deliveredAt     DateTime?
+  failedAt        DateTime?
+  gmailMessageId  String?
+  gmailThreadId   String?
+  lastErrorCode   String?
+  lastErrorMsg    String?
+  retryCount      Int            @default(0)
+  sentAt          DateTime?
+  campaign        Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   emailHistory    EmailHistory[]
 
   @@unique([campaignId, email])
@@ -118,28 +134,41 @@ model Contact {
 }
 
 model EmailHistory {
-  id             Int      @id @default(autoincrement())
-  contactId      Int
-  contact        Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
-  campaignId     Int
-  campaign       Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  subject        String
-  body           String
-  status         String   // SENT, FAILED
-  errorMsg       String?
-  gmailMessageId String?
-  sentAt         DateTime @default(now())
+  id              Int       @id @default(autoincrement())
+  contactId       Int
+  campaignId      Int
+  subject         String
+  body            String
+  status          String
+  errorMsg        String?
+  gmailMessageId  String?
+  sentAt          DateTime  @default(now())
+  deliveredAt     DateTime?
+  errorCode       String?
+  errorDetails    String?
+  failedAt        DateTime?
+  gmailThreadId   String?
+  recipientDomain String?
+  recipientEmail  String?
+  retryCount      Int       @default(0)
+  userId          Int?
+  campaign        Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact         Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  User            User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([campaignId, status, sentAt])
-  @@index([sentAt])
+  @@index([gmailMessageId])
+  @@index([recipientDomain, status])
+  @@index([status, sentAt])
+  @@index([userId, status])
 }
 
 model Log {
   id        Int      @id @default(autoincrement())
-  level     String   // INFO, WARN, ERROR
-  source    String   // CSV_IMPORT, EMAIL_GENERATION, EMAIL_SENDING, OAUTH, API
+  level     String
+  source    String
   message   String
-  details   String?  // JSON context
+  details   String?
   timestamp DateTime @default(now())
   userId    Int?
   user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -156,12 +185,171 @@ model WaitlistLead {
 }
 
 model UnsubscribeFeedback {
-  id          Int      @id @default(autoincrement())
-  email       String
-  campaignId  Int?
-  reason      String?
-  feedback    String?
-  createdAt   DateTime @default(now())
+  id         Int      @id @default(autoincrement())
+  email      String
+  campaignId Int?
+  reason     String?
+  feedback   String?
+  createdAt  DateTime @default(now())
 
   @@index([email])
 }
+
+model DomainHealth {
+  id                Int       @id @default(autoincrement())
+  domain            String    @unique
+  totalSent         Int       @default(0)
+  deliveredCount    Int       @default(0)
+  temporaryFailures Int       @default(0)
+  permanentBounces  Int       @default(0)
+  failureRate       Float     @default(0.0)
+  isPaused          Boolean   @default(false)
+  pausedReason      String?
+  pausedAt          DateTime?
+  resumedAt         DateTime?
+  lastFailureAt     DateTime?
+  lastFailureReason String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime
+
+  @@index([domain])
+  @@index([isPaused])
+}
+
+model SeoIntegration {
+  id                  Int       @id @default(autoincrement())
+  provider            String    // 'gsc', 'ga4', 'pagespeed', 'crux'
+  status              String    @default("disconnected") // 'connected', 'disconnected', 'error'
+  accountEmail        String?
+  propertyId          String?   // siteUrl or propertyId
+  encryptedCredentials String?  // AES-256 encrypted refresh token or API key
+  config              String?   // JSON metadata
+  lastSyncedAt        DateTime?
+  lastError           String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@unique([provider, propertyId])
+  @@index([provider, status])
+}
+
+model SeoAuditRun {
+  id               Int               @id @default(autoincrement())
+  triggeredBy      String            @default("manual") // 'manual', 'scheduled', 'deployment'
+  targetUrl        String
+  seoScore         Int
+  geoScore         Int
+  p1Count          Int               @default(0)
+  p2Count          Int               @default(0)
+  p3Count          Int               @default(0)
+  scannedUrlsCount Int               @default(0)
+  summary          String?
+  rawReport        String?           // Markdown output
+  status           String            @default("COMPLETED") // 'PENDING', 'RUNNING', 'COMPLETED', 'FAILED'
+  createdAt        DateTime          @default(now())
+  findings         SeoAuditFinding[]
+
+  @@index([targetUrl, createdAt])
+  @@index([status])
+}
+
+model SeoAuditFinding {
+  id              Int         @id @default(autoincrement())
+  auditRunId      Int
+  auditRun        SeoAuditRun @relation(fields: [auditRunId], references: [id], onDelete: Cascade)
+  issue           String
+  severity        String      // 'P1', 'P2', 'P3'
+  affectedUrl     String
+  ruleSource      String?
+  description     String
+  recommendation  String
+  status          String      @default("OPEN") // 'OPEN', 'REVIEWED', 'RESOLVED', 'IGNORED'
+  notes           String?
+  firstDetectedAt DateTime    @default(now())
+  lastDetectedAt  DateTime    @default(now())
+
+  @@index([auditRunId, severity])
+  @@index([status])
+  @@index([affectedUrl])
+}
+
+model SeoPerformanceSnapshot {
+  id                 Int      @id @default(autoincrement())
+  period             String   // '7days', '28days', '3months', '6months'
+  clicks             Int      @default(0)
+  impressions        Int      @default(0)
+  ctr                Float    @default(0.0)
+  position           Float    @default(0.0)
+  prevClicks         Int?
+  prevImpressions    Int?
+  prevCtr            Float?
+  prevPosition       Float?
+  topQueriesJson     String?  // JSON array
+  topPagesJson       String?  // JSON array
+  opportunitiesJson  String?  // JSON array
+  recordedAt         DateTime @default(now())
+
+  @@index([period, recordedAt])
+}
+
+model SeoCoreWebVitalsSnapshot {
+  id              Int      @id @default(autoincrement())
+  url             String
+  device          String   // 'mobile', 'desktop'
+  lcp             Float    @default(0.0)
+  inp             Float    @default(0.0)
+  cls             Float    @default(0.0)
+  fcp             Float    @default(0.0)
+  ttfb            Float    @default(0.0)
+  overallRating   String   @default("GOOD") // 'GOOD', 'NEEDS_IMPROVEMENT', 'POOR'
+  labOrField      String   @default("LAB")  // 'LAB', 'FIELD'
+  diagnosticsJson String?  // JSON string
+  recordedAt      DateTime @default(now())
+
+  @@index([url, device, recordedAt])
+}
+
+model SeoGeoSnapshot {
+  id                  Int      @id @default(autoincrement())
+  period              String   @default("28days")
+  totalAiSessions     Int      @default(0)
+  organicPercent      Float    @default(0.0)
+  chatgptSessions     Int      @default(0)
+  perplexitySessions  Int      @default(0)
+  claudeSessions      Int      @default(0)
+  copilotSessions     Int      @default(0)
+  otherAiSessions     Int      @default(0)
+  topLandingPagesJson String?  // JSON string
+  crawlerStatusJson   String?  // JSON string
+  recordedAt          DateTime @default(now())
+
+  @@index([period, recordedAt])
+}
+
+model SeoReport {
+  id                   Int      @id @default(autoincrement())
+  title                String
+  reportType           String   // 'daily_health', 'weekly_technical', 'monthly_gsc', 'monthly_cwv', 'monthly_geo', 'before_after'
+  dataSourcesJson      String   // JSON array
+  metricsJson          String   // JSON object
+  findingsJson         String?  // JSON array
+  recommendationsJson  String?  // JSON array
+  markdownContent      String   // Full Markdown
+  generatedAt          DateTime @default(now())
+
+  @@index([reportType, generatedAt])
+}
+
+model SeoMonitoringJob {
+  id         Int       @id @default(autoincrement())
+  name       String
+  jobType    String    // 'deployment_smoke', 'daily_health', 'weekly_audit', 'monthly_analysis'
+  status     String    @default("IDLE") // 'IDLE', 'RUNNING', 'SUCCESS', 'FAILED'
+  lastRunAt  DateTime?
+  nextRunAt  DateTime?
+  lastResult String?   // JSON object with summary
+  createdAt  DateTime  @default(now())
+
+  @@index([jobType, status])
+}
+

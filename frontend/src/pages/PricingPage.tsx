@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ShieldCheck, Sparkles, Send, Lock, AlertCircle } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Sparkles, Send, Lock, AlertCircle, ArrowLeft } from 'lucide-react';
+import { SEOHead } from '../components/SEOHead';
+import { trackPricingInteraction, trackPurchase } from '../utils/analytics';
 
 interface PricingPageProps {
   user?: {
@@ -20,6 +22,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({ user, onPaymentSuccess
     setSelectedPlan(plan);
     setIsSubmitting(true);
     setErrorMsg('');
+
+    const planPrices = { monthly: 299, six_months: 1599, yearly: 2999 };
+    trackPricingInteraction(plan, plan, planPrices[plan]);
 
     try {
       const response = await fetch('/api/auth/google/razorpay/order', {
@@ -90,6 +95,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ user, onPaymentSuccess
       }
 
       if (data.token) {
+        const planPrices: Record<string, number> = { monthly: 299, six_months: 1599, yearly: 2999 };
+        trackPurchase(orderId, plan, planPrices[plan] || 299);
         localStorage.setItem('token', data.token);
         if (onPaymentSuccess) {
           onPaymentSuccess(data.token);
@@ -124,6 +131,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ user, onPaymentSuccess
       }
 
       if (data.token) {
+        const planPrices: Record<string, number> = { monthly: 299, six_months: 1599, yearly: 2999 };
+        trackPurchase(mockOrderId, selectedPlan, planPrices[selectedPlan] || 299);
         localStorage.setItem('token', data.token);
         if (onPaymentSuccess) {
           onPaymentSuccess(data.token);
@@ -147,16 +156,67 @@ export const PricingPage: React.FC<PricingPageProps> = ({ user, onPaymentSuccess
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-10 space-y-8 animate-in fade-in duration-200 relative text-slate-900">
-      
+      <SEOHead 
+        title="Pricing Plans & Subscriptions | Outreach AI"
+        description="Explore flexible pricing plans for Outreach AI. Unlock unlimited AI email generation, Chrome extension recruiter scraping, and automated outbox scheduling."
+        canonicalPath="/pricing"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://outreach.aditya07.me/" },
+              { "@type": "ListItem", "position": 2, "name": "Pricing", "item": "https://outreach.aditya07.me/pricing" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            "name": "Outreach AI Subscription",
+            "description": "Full access to AI cold email generation, Chrome recruiter email extractor, and Gmail OAuth automated sending.",
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Monthly Plan",
+                "price": "299",
+                "priceCurrency": "INR"
+              },
+              {
+                "@type": "Offer",
+                "name": "6-Month Plan",
+                "price": "1599",
+                "priceCurrency": "INR"
+              },
+              {
+                "@type": "Offer",
+                "name": "Yearly Plan",
+                "price": "2999",
+                "priceCurrency": "INR"
+              }
+            ]
+          }
+        ]}
+      />
+
+      <div className="flex items-center justify-between">
+        <a
+          href="/"
+          className="inline-flex items-center gap-2 text-xs text-slate-500 hover:text-slate-900 transition-colors cursor-pointer font-bold"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to home
+        </a>
+      </div>
+
       {/* Page Title Header */}
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-800 text-[10px] font-bold uppercase tracking-wider">
           <Lock className="w-3 h-3 text-slate-700" />
           Subscription Required
         </div>
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
           Choose a Plan to Unlock Outreach AI
-        </h2>
+        </h1>
         <p className="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto">
           Select one of our tailored plans below to instantly activate full access to AI campaigns, resume parsing, and sequential sending.
         </p>

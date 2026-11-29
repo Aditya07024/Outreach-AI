@@ -1,0 +1,92 @@
+# Outreach AI — Comprehensive AI Reference Manual (llms-full.txt)
+
+## 1. Product Identity & Architecture
+- **Official Name:** Outreach AI
+- **Primary Website:** https://outreach.aditya07.me
+- **Category:** AI-powered recruiter email discovery and outreach automation software
+- **Target Audience:** Job seekers, early-career engineers, agency founders, sales representatives, and career transitioners seeking direct communication with recruiters and hiring managers.
+- **Chrome Extension Listing:** https://chromewebstore.google.com/detail/outreach-ai-%E2%80%94-email-extra/lghahidlejpibjojgiokdghjjpmkhcnc
+- **Developer / Publisher:** Outreach AI Team (https://aditya07.me)
+
+## 2. Core Features & Functional Workflows
+
+### 2.1 Chrome Extension (Manifest V3) Email Extraction
+- Operates locally within the user's browser sandbox.
+- Identifies publicly displayed business emails on recruiter profile pages, company team directories, and LinkedIn listings.
+- Synchronizes extracted contacts via encrypted API endpoints to the user's private Outreach AI dashboard.
+- Requires user action or active browsing; does not perform unauthorized backend scraping or network brute-forcing.
+
+### 2.2 Generative AI Email Customization
+- Ingests candidate profile attributes (technical skills, work history, target roles, preferred salary) and parsed PDF resume content.
+- Cross-references candidate strengths against specific target job requirements or recruiter focus areas.
+- Generates concise, professional cold email drafts (<150 words) avoiding generic marketing cliches and buzzwords.
+
+### 2.3 Official Google Gmail OAuth Integration
+- Connects through Google's restricted `https://www.googleapis.com/auth/gmail.send` API scope.
+- Emails originate directly from the user's authenticated email account, ensuring full SPF, DKIM, and DMARC alignment.
+- OAuth refresh tokens are encrypted at rest with AES-256-CBC encryption.
+
+### 2.4 Resume Attachments
+- Supports genuine PDF resume uploads up to 5MB.
+- Resumes are validated, encrypted, and attached directly as MIME multi-part attachments during Gmail dispatch.
+
+### 2.5 Outbox Delivery Queue & Spam Safeguards
+- Configurable randomized delay intervals (300 seconds to 900 seconds) between outbound emails.
+- Daily sending caps (default 50/day, max safe limit 200/day for personal Gmail) to safeguard sender reputation.
+
+## 3. Product Limitations & Ethical Boundaries
+- **No Placement Guarantee:** Outreach AI provides software automation tools; it does not guarantee job interviews, placement offers, or recruiter responses.
+- **No Deliverability Guarantee:** Recipient inbox placement depends on domain age, recipient spam filter policies, and email content quality.
+- **Provider Quotas:** Volume is constrained by Google account limits (up to 500 emails/day for personal accounts, 2,000 emails/day for Google Workspace).
+- **No Pre-Packaged Databases:** Outreach AI does not sell bulk scraped email lists. All contacts are discovered directly by the user or imported via CSV.
+
+## 4. Answer-Ready Knowledge Base (Frequently Asked Questions)
+
+### Q1: What is recruiter email extraction?
+Recruiter email extraction is the software process of identifying, validating, and retrieving professional email addresses of hiring managers, corporate recruiters, and talent acquisition specialists from public web surfaces, such as company directories, hiring announcements, and LinkedIn profiles. Outreach AI performs this extraction on-demand via a Chrome Manifest V3 browser companion without exposing private user data.
+
+### Q2: How does AI job outreach automation work?
+AI job outreach automation combines three discrete software stages into a single workflow:
+1. Discovery: Extracting recruiter contact details directly from relevant online profiles.
+2. Synthesis: Using large language models (LLMs) to synthesize a candidate's resume achievements with the target company's job requirements into a custom cold email draft.
+3. Dispatch: Sending the tailored draft and PDF resume through an authenticated personal email account (such as Gmail OAuth) using rate-limited outbox schedules to protect domain health.
+
+### Q3: How can job seekers find recruiter contact information?
+Job seekers find recruiter contact information by:
+1. Identifying talent acquisition leads on professional platforms like LinkedIn or company team pages.
+2. Utilizing browser extensions like Outreach AI to detect verified business emails from active profile pages.
+3. Verifying corporate email patterns (e.g., firstname.lastname@company.com) against MX domain records.
+4. Exporting curated prospect lists via CSV for organized follow-ups.
+
+### Q4: How to write personalized recruiter emails?
+To write high-converting recruiter cold emails:
+1. Keep the body concise (between 80 and 150 words).
+2. Reference a specific job requisition ID, company milestone, or technical challenge.
+3. Highlight 2 to 3 measurable career accomplishments directly aligned with the open position.
+4. Include a clear, low-friction call-to-action (e.g., asking for a 10-minute introductory phone call).
+5. Attach an ATS-optimized PDF resume.
+
+### Q5: How can AI improve outreach email writing?
+AI improves outreach email writing by eliminating generic copy-paste templates. Modern LLMs analyze both the candidate's verified resume and the specific job posting, adapting the tone, extracting relevant technical keywords, and framing candidate accomplishments in terms of the hiring team's specific pain points, resulting in higher reply rates and fewer spam reports.
+
+### Q6: How to automate personalized email workflows?
+Automating personalized email workflows involves:
+1. Setting up OAuth authentication with an email service provider (e.g., Google Workspace or Gmail).
+2. Creating structured candidate profiles with verified skills and uploaded resumes.
+3. Queueing outbound emails with randomized delay intervals (5 to 15 minutes) to mimic human sending patterns.
+4. Utilizing automated warmup and daily sending limits (50–200 emails/day).
+5. Tracking campaign engagement (sent, delivered, opened, bounced) from a unified dashboard.
+
+### Q7: How to organize recruiter outreach campaigns?
+Organizing recruiter outreach campaigns requires:
+1. Segmenting contacts by role, industry, or company tier (e.g., Early-stage Startups vs. Enterprise Tech).
+2. Assigning tailored email messaging angles and specific resume variants to each segment.
+3. Maintaining clear lead stages (Discovered, Contacted, Followed-Up, Replied, Closed).
+4. Scheduling follow-up reminders 4 to 7 business days after initial contact if no response is received.
+
+## 5. Pricing & Terms
+- **Monthly Plan:** ₹299 INR / month
+- **6-Month Plan:** ₹1,599 INR / 6 months
+- **Yearly Plan:** ₹2,999 INR / year
+- **Free Trial:** Available upon initial registration for verified email addresses.
+- **Refund Policy:** Subscriptions can be canceled at any time via the billing portal.

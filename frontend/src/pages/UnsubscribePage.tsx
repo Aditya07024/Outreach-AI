@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, CheckCircle2, AlertCircle, ArrowLeft, Send, ShieldCheck, HeartHandshake } from 'lucide-react';
+import { SEOHead } from '../components/SEOHead';
 
 export const UnsubscribePage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -61,19 +62,25 @@ export const UnsubscribePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-neutral-100 py-16 px-6 relative overflow-hidden flex flex-col items-center justify-center font-sans">
+      <SEOHead 
+        title="Unsubscribe | Outreach AI"
+        description="Opt out from receiving outreach emails sent through the Outreach AI platform."
+        canonicalPath="/unsubscribe"
+        robots="noindex, follow"
+      />
       {/* Ambient background glow */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-rose-900/10 blur-[130px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/10 blur-[130px] pointer-events-none" />
 
       <div className="max-w-lg w-full z-10 space-y-6">
         {/* Top return link */}
-        <button
-          onClick={() => (window.location.href = '/')}
-          className="flex items-center gap-2 text-xs text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+        <a
+          href="/"
+          className="inline-flex items-center gap-2 text-xs text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Outreach AI
-        </button>
+        </a>
 
         {isSuccess ? (
           /* Confirmation Success State */

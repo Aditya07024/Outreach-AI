@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useClerk } from '@clerk/clerk-react';
+import { SEOHead } from '../components/SEOHead';
+import { trackSignUpClick, trackExtensionInstallClick } from '../utils/analytics';
 import logo from '../assets/logo.png';
 import { 
   Sparkles, 
@@ -112,13 +114,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }
   }, []);
 
-  const handleSignIn = () => {
+  const handleSignIn = (location?: string | React.MouseEvent) => {
+    const loc = typeof location === 'string' ? location : 'navbar_login';
+    trackSignUpClick(loc);
     if (clerk && clerk.openSignIn) {
       clerk.openSignIn();
     }
   };
 
-  const handleSignUp = () => {
+  const handleSignUp = (location?: string | React.MouseEvent) => {
+    const loc = typeof location === 'string' ? location : 'hero_get_started';
+    trackSignUpClick(loc);
     if (clerk && clerk.openSignUp) {
       clerk.openSignUp();
     }
@@ -292,8 +298,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           }
         }
         .animate-fade-in-up {
-          opacity: 0;
-          animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          opacity: 1;
+          animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-fade-in-up, .animate-pulse-glow {
+            animation: none !important;
+            opacity: 1 !important;
+          }
         }
         .animate-pulse-glow {
           animation: pulseGlow 8s ease-in-out infinite;
@@ -304,6 +316,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         .animation-delay-400 { animation-delay: 400ms; }
         .animation-delay-500 { animation-delay: 500ms; }
       `}} />
+
+      <SEOHead 
+        title="Outreach AI – AI Job Application & Recruiter Email Automation"
+        description="Automate personalized job applications and recruiter outreach with AI, Chrome MV3 email extraction, and secure Gmail OAuth. Send tailored cold emails with resumes attached."
+        canonicalPath="/"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "Outreach AI",
+          "operatingSystem": "Web, Chrome OS, Windows, macOS, Linux",
+          "applicationCategory": "BusinessApplication",
+          "description": "Automate personalized job applications and recruiter outreach with AI, Chrome MV3 email extraction, and secure Gmail OAuth.",
+          "url": "https://outreach.aditya07.me/",
+          "offers": {
+            "@type": "Offer",
+            "price": "299",
+            "priceCurrency": "INR"
+          }
+        }}
+      />
 
       {/* Main Sky Blue Grid Hero Banner Wrapper */}
       <div className="w-full bg-[#f3f8ff]">
@@ -316,14 +348,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             {/* Floating White Navbar Capsule */}
             <header className="w-full max-w-[1000px] mx-auto bg-white/95 backdrop-blur-md rounded-full px-6 py-2 flex items-center justify-between shadow-lg shadow-black/5 border border-white/20 relative z-50">
               <div className="flex items-center gap-2">
-                <img alt="Outreach AI" className="h-6 w-6 object-contain" src={logo} />
+                <img alt="Outreach AI" width="24" height="24" fetchPriority="high" decoding="sync" className="h-6 w-6 object-contain" src={logo} />
                 <span className="text-base font-black text-neutral-900 tracking-tight">Outreach AI</span>
               </div>
               
               <nav className="hidden md:flex gap-8 text-sm font-bold text-neutral-500" aria-label="Main Navigation Menu">
                 <a className="hover:text-black transition-colors" href="#features">Features</a>
                 <a className="hover:text-black transition-colors" href="#how-it-works">How it works</a>
-                <a className="hover:text-black transition-colors" href="#pricing">Pricing</a>
+                <a className="hover:text-black transition-colors" href="/pricing">Pricing</a>
                 <a className="hover:text-black transition-colors" href="#faq">FAQ</a>
                 <a className="hover:text-black transition-colors" href="/support">Support</a>
               </nav>
@@ -358,7 +390,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <span>Outreach AI for Business & Career</span>
                 </div>
 
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white animate-fade-in-up animation-delay-100">
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white">
                   Send Personalized Cold Emails <br/>to Anyone on Autopilot
                 </h1>
 
@@ -403,7 +435,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     {/* Mini Sidebar */}
                     <div className="col-span-3 border-r border-neutral-100 pr-2.5 space-y-4">
                       <div className="flex items-center gap-1">
-                        <img alt="logo" className="w-3.5 h-3.5 object-contain" src={logo} />
+                        <img alt="logo" width="14" height="14" decoding="async" className="w-3.5 h-3.5 object-contain" src={logo} />
                         <span className="text-xs font-bold text-neutral-900 tracking-tight">Outreach AI</span>
                       </div>
                       
@@ -822,7 +854,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="flex items-center justify-between pb-2.5 border-b border-zinc-900">
                 <div className="flex items-center gap-1.5">
                   <div className="w-5 h-5 rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center">
-                    <img alt="logo" className="w-3.5 h-3.5 object-contain" src={logo} />
+                    <img alt="logo" width="14" height="14" loading="lazy" decoding="async" className="w-3.5 h-3.5 object-contain" src={logo} />
                   </div>
                   <span className="text-xs font-bold text-zinc-100 tracking-tight">Outreach AI</span>
                 </div>
@@ -940,6 +972,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 href="https://chromewebstore.google.com/detail/outreach-ai-%E2%80%94-email-extra/lghahidlejpibjojgiokdghjjpmkhcnc"
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => trackExtensionInstallClick('landing_companion_section')}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-black hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-all shadow-md shadow-blue-500/10 hover:scale-[1.02] cursor-pointer"
               >
                 Install Chrome Extension <ArrowUpRight className="w-4 h-4" />
@@ -1471,7 +1504,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-[1000px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <img alt="Outreach AI" className="h-6 w-6 object-contain" src={logo} />
+              <img alt="Outreach AI" width="24" height="24" loading="lazy" decoding="async" className="h-6 w-6 object-contain" src={logo} />
               <span className="text-base font-bold text-neutral-900 tracking-tight">Outreach AI</span>
             </div>
             <p className="text-xs text-neutral-555 leading-relaxed">
@@ -1484,7 +1517,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <h5 className="text-xs font-bold text-neutral-900">Product</h5>
             <nav className="flex flex-col gap-1.5 text-xs text-neutral-500" aria-label="Product Links">
               <a className="hover:text-black transition-colors" href="#features">Features</a>
-              <a className="hover:text-black transition-colors" href="#pricing">Pricing</a>
+              <a className="hover:text-black transition-colors" href="/pricing">Pricing</a>
               <a className="hover:text-black transition-colors" href="#how-it-works">How it works</a>
               <a className="hover:text-black transition-colors" href="/support" aria-label="Support Help Center">Support</a>
             </nav>

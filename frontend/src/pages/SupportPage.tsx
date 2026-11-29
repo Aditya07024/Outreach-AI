@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SEOHead } from '../components/SEOHead';
 import { 
   ArrowLeft, 
   HelpCircle, 
@@ -350,14 +351,41 @@ export const SupportPage: React.FC<SupportPageProps> = ({ isPublic = false }) =>
   if (isPublic) {
     return (
       <div className="min-h-screen bg-slate-50 text-slate-900 py-16 px-6 relative overflow-hidden flex flex-col items-center">
+        <SEOHead 
+          title="Help Center & FAQ | Outreach AI"
+          description="Find answers to common questions about Outreach AI, Gmail OAuth security, AI email generation, sending limits, and account support."
+          canonicalPath="/support"
+          jsonLd={[
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://outreach.aditya07.me/" },
+                { "@type": "ListItem", "position": 2, "name": "Support", "item": "https://outreach.aditya07.me/support" }
+              ]
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              "mainEntity": FAQS.map((faq) => ({
+                "@type": "Question",
+                "name": faq.question,
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": faq.answer
+                }
+              }))
+            }
+          ]}
+        />
         <div className="max-w-[1000px] w-full space-y-8 z-10">
-          <button
-            onClick={() => window.location.href = '/'}
-            className="flex items-center gap-2 text-xs text-slate-500 hover:text-slate-900 transition-colors cursor-pointer font-bold"
+          <a
+            href="/"
+            className="inline-flex items-center gap-2 text-xs text-slate-500 hover:text-slate-900 transition-colors cursor-pointer font-bold"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to home
-          </button>
+          </a>
 
           <div className="flex items-center gap-3 border-b border-slate-200 pb-6">
             <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-xs">

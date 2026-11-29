@@ -1,27 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Core Canonical Landing & Product Pages -->
   <url>
     <loc>https://outreach.aditya07.me/</loc>
-    <lastmod>2026-07-14</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://outreach.aditya07.me/pricing</loc>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://outreach.aditya07.me/support</loc>
-    <lastmod>2026-07-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://outreach.aditya07.me/privacy</loc>
-    <lastmod>2026-07-14</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://outreach.aditya07.me/terms</loc>
-    <lastmod>2026-07-14</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+
+  <!-- Blog Index -->
+  <url>
+    <loc>https://outreach.aditya07.me/blog</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+
+  <!-- Editorial Articles & Pillar Content -->
+  <url>
+    <loc>https://outreach.aditya07.me/blog/how-to-write-email-to-recruiter-for-job</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://outreach.aditya07.me/blog/how-to-find-recruiter-email-addresses</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://outreach.aditya07.me/blog/personalized-job-application-emails</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://outreach.aditya07.me/blog/how-to-follow-up-with-recruiters</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://outreach.aditya07.me/blog/automate-job-outreach-using-ai</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://outreach.aditya07.me/blog/ai-email-generator-vs-manual-writing</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://outreach.aditya07.me/blog/recruiter-outreach-strategy-guide</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://outreach.aditya07.me/blog/common-mistakes-emailing-recruiters</loc>
+    <lastmod>2026-11-28</lastmod>
   </url>
 </urlset>

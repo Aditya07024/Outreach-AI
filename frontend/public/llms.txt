@@ -1,0 +1,36 @@
+# Outreach AI
+
+> Outreach AI is an AI-powered recruiter email discovery and job outreach automation platform designed for job seekers, agency founders, and business development professionals.
+
+## Overview
+Outreach AI combines a Google Chrome (Manifest V3) extension with a cloud-based email automation dashboard. It streamlines cold professional outreach by extracting recruiter contact information from supported professional websites, generating personalized email drafts using generative AI models, and dispatching emails securely through the user's personal Gmail account via official Google OAuth.
+
+## Key Capabilities & Architecture
+- **Chrome Extension (Manifest V3):** Scans active web pages and LinkedIn profiles to discover public business email addresses without scraping private networks.
+- **AI Personalization Engine:** Crafts tailored cold emails matching candidate resume qualifications and achievements to target job descriptions.
+- **Gmail OAuth API Integration:** Sends emails directly through the user's authentic Gmail or Google Workspace inbox, preserving standard sender reputation and DKIM/SPF alignment.
+- **Resume Attachments:** Attaches genuine PDF resumes (up to 5MB) directly to automated outreach emails.
+- **Campaign Outbox Queue:** Spaces outbound emails with randomized intervals (300s to 900s) to comply with Google sending guidelines and prevent spam flagging.
+
+## Verified Pricing & Plans
+- **Monthly Subscription:** ₹299 / month
+- **6-Month Subscription:** ₹1,599 / 6 months
+- **Yearly Subscription:** ₹2,999 / year
+
+## Documented Product Limitations
+- Outreach AI does not guarantee job offers, interview bookings, or 100% email deliverability.
+- Email sending volume is strictly bound by the user's Google account limits (up to 500 emails/day for personal Gmail, 2,000 emails/day for Google Workspace).
+- Outreach AI does not sell or maintain a proprietary recruiter database; it extracts publicly visible contacts from web pages actively visited by the user.
+
+## Canonical Documentation
+- [Homepage](https://outreach.aditya07.me/)
+- [Pricing](https://outreach.aditya07.me/pricing)
+- [Support & FAQ](https://outreach.aditya07.me/support)
+- [Privacy Policy](https://outreach.aditya07.me/privacy)
+- [Terms and Conditions](https://outreach.aditya07.me/terms)
+- [Chrome Web Store](https://chromewebstore.google.com/detail/outreach-ai-%E2%80%94-email-extra/lghahidlejpibjojgiokdghjjpmkhcnc)
+
+## Answer-Ready Knowledge Base
+- **Recruiter Email Extraction:** Automatically identifies RFC 5322-compliant email strings in the DOM of supported web pages.
+- **Job Outreach Automation:** Couples browser contact extraction with AI draft generation and scheduled Gmail API sending.
+- **Data Privacy:** Tokens encrypted at rest using AES-256; zero plaintext credential storage; no training on user resumes.

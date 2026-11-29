@@ -4,26 +4,32 @@ import { useAuth, useClerk } from '@clerk/clerk-react';
 import { Sidebar } from './components/shell/Sidebar';
 import { IslandHeader as Header } from './components/shell/IslandHeader';
 import { AmbientBackground } from './components/ambient/AmbientBackground';
+// Eagerly loaded public primary entry
 import { LandingPage } from './pages/LandingPage';
-
-import { PrivacyPolicy } from './pages/PrivacyPolicy';
-import { TermsAndConditions } from './pages/TermsAndConditions';
-import { SupportPage } from './pages/SupportPage';
-import { UnsubscribePage } from './pages/UnsubscribePage';
-import { ExtensionLogin } from './pages/ExtensionLogin';
-
-// Views
-import { Dashboard } from './pages/Dashboard';
-import { Campaigns } from './pages/Campaigns';
-import { Outbox } from './pages/Outbox';
-import { Resumes } from './pages/Resumes';
-import { History } from './pages/History';
-import { Logs } from './pages/Logs';
-import { Settings } from './pages/Settings';
 import { PricingPage } from './pages/PricingPage';
-import { Subscription } from './pages/Subscription';
-import { AdminPortal } from './pages/AdminPortal';
+
+// Lazy-loaded secondary public routes
+const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
+const TermsAndConditions = React.lazy(() => import('./pages/TermsAndConditions').then(m => ({ default: m.TermsAndConditions })));
+const SupportPage = React.lazy(() => import('./pages/SupportPage').then(m => ({ default: m.SupportPage })));
+const BlogIndex = React.lazy(() => import('./pages/BlogIndex').then(m => ({ default: m.BlogIndex })));
+const BlogPost = React.lazy(() => import('./pages/BlogPost').then(m => ({ default: m.BlogPost })));
+const UnsubscribePage = React.lazy(() => import('./pages/UnsubscribePage').then(m => ({ default: m.UnsubscribePage })));
+const ExtensionLogin = React.lazy(() => import('./pages/ExtensionLogin').then(m => ({ default: m.ExtensionLogin })));
+
+// Lazy-loaded authenticated dashboard views (drastically reduces initial JS bundle for public visitors)
+const Dashboard = React.lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
+const Campaigns = React.lazy(() => import('./pages/Campaigns').then(m => ({ default: m.Campaigns })));
+const Outbox = React.lazy(() => import('./pages/Outbox').then(m => ({ default: m.Outbox })));
+const Resumes = React.lazy(() => import('./pages/Resumes').then(m => ({ default: m.Resumes })));
+const History = React.lazy(() => import('./pages/History').then(m => ({ default: m.History })));
+const Logs = React.lazy(() => import('./pages/Logs').then(m => ({ default: m.Logs })));
+const Settings = React.lazy(() => import('./pages/Settings').then(m => ({ default: m.Settings })));
+const Subscription = React.lazy(() => import('./pages/Subscription').then(m => ({ default: m.Subscription })));
+const AdminPortal = React.lazy(() => import('./pages/AdminPortal').then(m => ({ default: m.AdminPortal })));
+const SeoAdminDashboard = React.lazy(() => import('./pages/SeoAdminDashboard').then(m => ({ default: m.SeoAdminDashboard })));
 import { AppShellSkeleton } from './components/skeleton';
+import { AnalyticsTracker } from './components/AnalyticsTracker';
 
 // Global dynamic token resolver for fetch interceptor
 let activeTokenResolver: () => Promise<string | null> = async () => {
@@ -357,12 +363,17 @@ export const App: React.FC = () => {
 
   return (
     <BrowserRouter>
-      <Routes>
+      <AnalyticsTracker />
+      <React.Suspense fallback={<AppShellSkeleton />}>
+        <Routes>
         {/* Public static content routes */}
+        <Route path="/pricing" element={<PricingPage user={currentUser} />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsAndConditions />} />
+        <Route path="/support" element={<SupportPage isPublic={true} />} />
+        <Route path="/blog" element={<BlogIndex />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
-        <Route path="/extension-login" element={<ExtensionLogin />} />
         <Route path="/extension-login" element={<ExtensionLogin />} />
 
         {!isAuthenticated ? (
@@ -382,6 +393,8 @@ export const App: React.FC = () => {
                 </div>
               } 
             />
+            <Route path="/admin/seo" element={<Navigate to="/admin-portal" replace />} />
+            <Route path="/admin/seo/*" element={<Navigate to="/admin-portal" replace />} />
             {/* Catch-all maps to LandingPage if unauthenticated */}
             <Route 
               path="*" 
@@ -500,6 +513,14 @@ export const App: React.FC = () => {
                         } 
                       />
                       <Route 
+                        path="/pricing" 
+                        element={
+                          <PageWrapper title="Pricing" description="Simple, transparent pricing for job seekers. Scale your cold outreach with Outreach AI." setTitle={setCurrentTitle}>
+                            <PricingPage user={currentUser} />
+                          </PageWrapper>
+                        } 
+                      />
+                      <Route 
                         path="/subscription" 
                         element={
                           <PageWrapper title="Subscription Details" setTitle={setCurrentTitle}>
@@ -533,6 +554,21 @@ export const App: React.FC = () => {
                           </PageWrapper>
                         } 
                       />
+                      <Route 
+                        path="/admin/seo" 
+                        element={<Navigate to="/admin/seo/overview" replace />} 
+                      />
+                      <Route 
+                        path="/admin/seo/:tab" 
+                        element={
+                          <PageWrapper title="SEO & Growth Analytics" setTitle={setCurrentTitle}>
+                            <SeoAdminDashboard 
+                              currentUser={currentUser}
+                              onAdminLogout={handleLogout}
+                            />
+                          </PageWrapper>
+                        } 
+                      />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                   </main>
@@ -541,7 +577,8 @@ export const App: React.FC = () => {
             }
           />
         )}
-      </Routes>
+        </Routes>
+      </React.Suspense>
     </BrowserRouter>
   );
 };
@@ -609,6 +646,15 @@ const PageWrapper: React.FC<PageWrapperProps> = ({ title, description, setTitle,
         'content', 
         description || "Automate personalized career outreach, build campaigns, and scale your job search with Outreach AI."
       );
+
+      // Private workspace routes should never be indexed
+      let metaRobots = document.querySelector('meta[name="robots"]');
+      if (!metaRobots) {
+        metaRobots = document.createElement('meta');
+        metaRobots.setAttribute('name', 'robots');
+        document.head.appendChild(metaRobots);
+      }
+      metaRobots.setAttribute('content', 'noindex, nofollow');
     } catch (err) {
       console.warn('Failed to update meta description', err);
     }

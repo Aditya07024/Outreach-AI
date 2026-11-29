@@ -14,6 +14,15 @@ import {
   CreditCard,
   Question,
   ShieldWarning,
+  ChartLineUp,
+  MagnifyingGlass,
+  Robot,
+  Gauge,
+  ShieldCheck,
+  Target,
+  FileArrowDown,
+  PlugsConnected,
+  SlidersHorizontal,
   Flame,
   CheckCircle,
   SignOut,
@@ -193,7 +202,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
     navigationSections.push({
       title: 'Admin',
       items: [
-        { to: '/admin-portal', name: 'Admin Panel', icon: ShieldWarning, badge: 'PRO' },
+        { to: '/admin-portal', name: 'User Management', icon: ShieldWarning, badge: 'PRO' },
+      ],
+    });
+
+    navigationSections.push({
+      title: 'SEO & Growth',
+      items: [
+        { to: '/admin/seo/overview', name: 'SEO Overview', icon: ChartLineUp, badge: null },
+        { to: '/admin/seo/performance', name: 'Search Performance', icon: MagnifyingGlass, badge: null },
+        { to: '/admin/seo/indexing', name: 'Indexing & Crawling', icon: Robot, badge: null },
+        { to: '/admin/seo/vitals', name: 'Core Web Vitals', icon: Gauge, badge: null },
+        { to: '/admin/seo/geo', name: 'GEO Analytics', icon: Sparkle, badge: null },
+        { to: '/admin/seo/audit', name: 'Technical Audit', icon: ShieldCheck, badge: null },
+        { to: '/admin/seo/keywords', name: 'Keywords & Content', icon: Target, badge: null },
+        { to: '/admin/seo/reports', name: 'Reports Archive', icon: FileArrowDown, badge: null },
+        { to: '/admin/seo/integrations', name: 'Integrations', icon: PlugsConnected, badge: null },
+        { to: '/admin/seo/settings', name: 'Monitoring Settings', icon: SlidersHorizontal, badge: null },
       ],
     });
   }

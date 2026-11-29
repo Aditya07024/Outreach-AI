@@ -1,21 +1,48 @@
 import React from 'react';
 import { ArrowLeft, Scale } from 'lucide-react';
+import { SEOHead } from '../components/SEOHead';
 
 export const TermsAndConditions: React.FC = () => {
   return (
     <div className="min-h-screen bg-zinc-950 text-neutral-100 py-16 px-6 relative overflow-hidden flex flex-col items-center">
+      <SEOHead 
+        title="Terms of Service & Usage Agreement | Outreach AI"
+        description="Review the terms and conditions for using the Outreach AI platform, recruiter outreach automation software, and Chrome extension."
+        canonicalPath="/terms"
+        ogType="article"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://outreach.aditya07.me/" },
+              { "@type": "ListItem", "position": 2, "name": "Terms of Service", "item": "https://outreach.aditya07.me/terms" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "@id": "https://outreach.aditya07.me/terms#webpage",
+            "url": "https://outreach.aditya07.me/terms",
+            "name": "Terms of Service & Usage Agreement | Outreach AI",
+            "description": "Review the terms and conditions for using the Outreach AI platform, recruiter outreach automation software, and Chrome extension.",
+            "isPartOf": { "@id": "https://outreach.aditya07.me/#website" },
+            "inLanguage": "en-US"
+          }
+        ]}
+      />
       {/* Background glow decor */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/10 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-cyan-900/10 blur-[120px] pointer-events-none" />
 
       <div className="max-w-3xl w-full space-y-8 z-10">
-        <button
-          onClick={() => window.location.href = '/'}
-          className="flex items-center gap-2 text-xs text-neutral-450 hover:text-neutral-200 transition-colors"
+        <a
+          href="/"
+          className="inline-flex items-center gap-2 text-xs text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to home
-        </button>
+        </a>
 
         <div className="flex items-center gap-3 border-b border-neutral-900 pb-6">
           <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400">

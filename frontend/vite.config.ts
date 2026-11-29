@@ -14,4 +14,38 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    target: 'es2022',
+    cssCodeSplit: true,
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('@clerk')) {
+              return 'vendor-clerk';
+            }
+            if (id.includes('@phosphor-icons')) {
+              return 'vendor-phosphor-icons';
+            }
+            if (id.includes('lucide-react')) {
+              return 'vendor-lucide-icons';
+            }
+            if (id.includes('gsap') || id.includes('@gsap')) {
+              return 'vendor-gsap';
+            }
+            if (id.includes('@tanstack') || id.includes('react-query')) {
+              return 'vendor-tanstack';
+            }
+            if (id.includes('react-router')) {
+              return 'vendor-router';
+            }
+            if (id.includes('react') || id.includes('react-dom') || id.includes('scheduler')) {
+              return 'vendor-react-core';
+            }
+          }
+        },
+      },
+    },
+  },
 })

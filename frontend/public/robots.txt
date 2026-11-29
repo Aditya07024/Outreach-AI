@@ -1,13 +1,29 @@
-# Robots.txt for Outreach AI
-# Allows indexing of all public static pages, but disallows private workspace paths
+# Robots.txt for Outreach AI (https://outreach.aditya07.me)
+# Authoritative specification compliant with RFC 9309 and Search Central guidelines
+# Knowledge Base: docs/10 (AI Crawlers & GEO), docs/12 (Crawling & Robots)
 
+# Global crawler directives
 User-agent: *
 Allow: /
+Allow: /pricing
+Allow: /support
 Allow: /privacy
 Allow: /terms
-Allow: /support
+Allow: /blog
 
-# Disallow indexing of private dashboard sub-routes and admin dashboard
+# Allow all critical static rendering resources (CSS, JS, Fonts, Images)
+Allow: /assets/
+Allow: /*.css$
+Allow: /*.js$
+Allow: /*.png$
+Allow: /*.jpg$
+Allow: /*.jpeg$
+Allow: /*.svg$
+Allow: /*.webp$
+Allow: /*.ico$
+
+# Disallow private user workspace and administrative paths
+Disallow: /admin
 Disallow: /admin-portal
 Disallow: /dashboard
 Disallow: /compose
@@ -19,4 +35,129 @@ Disallow: /logs
 Disallow: /settings
 Disallow: /subscription
 
+# Disallow transactional utility and authentication bridge routes
+Disallow: /extension-login
+Disallow: /unsubscribe
+Disallow: /api/
+
+# -------------------------------------------------------------
+# Traditional Search Engine Crawlers (Google & Bing/Copilot/DuckDuckGo)
+# -------------------------------------------------------------
+User-agent: Googlebot
+Allow: /
+Allow: /pricing
+Allow: /support
+Allow: /privacy
+Allow: /terms
+Allow: /blog
+Allow: /assets/
+Disallow: /dashboard
+Disallow: /admin-portal
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Allow: /pricing
+Allow: /support
+Allow: /privacy
+Allow: /terms
+Allow: /blog
+Allow: /assets/
+Disallow: /dashboard
+Disallow: /admin-portal
+Disallow: /api/
+
+# -------------------------------------------------------------
+# AI Search & Retrieval Crawlers (Explicitly Allowed for GEO)
+# These bots power direct conversational search and answer citations:
+# ChatGPT Search, Claude Search, Perplexity AI, Meta AI
+# -------------------------------------------------------------
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /pricing
+Allow: /support
+Allow: /privacy
+Allow: /terms
+Allow: /blog
+Disallow: /dashboard
+Disallow: /admin-portal
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /pricing
+Allow: /support
+
+User-agent: Claude-SearchBot
+Allow: /
+Allow: /pricing
+Allow: /support
+Allow: /privacy
+Allow: /terms
+Allow: /blog
+Disallow: /dashboard
+Disallow: /admin-portal
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Allow: /pricing
+Allow: /support
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /pricing
+Allow: /support
+Allow: /privacy
+Allow: /terms
+Allow: /blog
+Disallow: /dashboard
+Disallow: /admin-portal
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Allow: /pricing
+Allow: /support
+
+User-agent: Meta-WebIndexer
+Allow: /
+Allow: /pricing
+Allow: /support
+Disallow: /dashboard
+Disallow: /admin-portal
+Disallow: /api/
+
+# -------------------------------------------------------------
+# AI Model Training Crawlers (Policy: Opt-out from foundation training)
+# -------------------------------------------------------------
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+# Shared IETF AIPREF training preference signal (honoured by Anthropic, Google 2027)
+User-agent: __usage_ai-training
+Disallow: /
+
+# Content-Signal header for automated machine-readable policy
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
+# Authoritative XML Sitemap location
 Sitemap: https://outreach.aditya07.me/sitemap.xml

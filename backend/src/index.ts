@@ -25,6 +25,8 @@ import healthRoutes from './routes/health.routes';
 import adminRoutes from './routes/admin.routes';
 import extensionRoutes from './routes/extension.routes';
 import unsubscribeRoutes from './routes/unsubscribe.routes';
+import searchConsoleRoutes from './routes/searchConsole.routes';
+import seoAdminRoutes from './routes/seoAdmin.routes';
 
 // Services
 import { SendingEngine } from './services/sending.engine';
@@ -55,7 +57,8 @@ const uploadResumesDir = path.join(__dirname, '../uploads/resumes');
 if (!fs.existsSync(uploadResumesDir)) {
   fs.mkdirSync(uploadResumesDir, { recursive: true });
 }
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+// Security hardening: static /uploads route removed to prevent unauthenticated resume exposure.
+// All resume downloads must strictly flow through authenticated route: /api/resumes/:id/file
 
 // Register Public Routes
 app.use('/health', healthRoutes);
@@ -72,7 +75,9 @@ app.use('/api/contacts', requireAuth, contactRoutes);
 app.use('/api/history', requireAuth, historyRoutes);
 app.use('/api/logs', requireAuth, logsRoutes);
 app.use('/api/admin', requireAuth, adminRoutes);
+app.use('/api/admin/seo', seoAdminRoutes);
 app.use('/api/extension', requireAuth, extensionRoutes);
+app.use('/api/search-console', searchConsoleRoutes);
 
 // Catch-all 404
 app.use((req, res) => {

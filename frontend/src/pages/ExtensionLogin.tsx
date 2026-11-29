@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth, useClerk, useUser } from '@clerk/clerk-react';
 import { CheckCircle2, Loader2, AlertCircle, Globe, ArrowRight, ShieldCheck, RefreshCw, LayoutDashboard } from 'lucide-react';
+import { SEOHead } from '../components/SEOHead';
 
 export const ExtensionLogin: React.FC = () => {
   const { isLoaded: authLoaded, isSignedIn, getToken } = useAuth();
@@ -121,6 +122,12 @@ export const ExtensionLogin: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-neutral-100 py-16 px-6 relative overflow-hidden flex flex-col items-center justify-center font-sans">
+      <SEOHead 
+        title="Extension Login | Outreach AI"
+        description="Authenticate your Outreach AI Chrome extension."
+        canonicalPath="/extension-login"
+        robots="noindex, nofollow"
+      />
       {/* Background ambient lighting */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-violet-900/10 blur-[130px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-blue-900/10 blur-[130px] pointer-events-none" />
