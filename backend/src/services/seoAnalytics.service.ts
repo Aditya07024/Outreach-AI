@@ -603,6 +603,58 @@ export class SeoAnalyticsService {
   }
 
   /**
+   * IndexNow Protocol (Instant Submission to Bing & Microsoft Copilot)
+   */
+  static async submitIndexNow(urls?: string[]) {
+    const host = 'outreach.aditya07.me';
+    const key = '9a8f27b4e6d148c3a502f78b19e4c3d2';
+    const keyLocation = `https://${host}/${key}.txt`;
+
+    const targetUrls = urls && urls.length > 0 ? urls : [
+      `https://${host}/`,
+      `https://${host}/pricing`,
+      `https://${host}/support`,
+      `https://${host}/privacy`,
+      `https://${host}/terms`,
+      `https://${host}/blog`,
+      `https://${host}/blog/how-to-write-email-to-recruiter-for-job`,
+      `https://${host}/blog/how-to-find-recruiter-email-addresses`,
+      `https://${host}/blog/personalized-job-application-emails`,
+      `https://${host}/blog/how-to-follow-up-with-recruiters`,
+      `https://${host}/blog/automate-job-outreach-using-ai`,
+      `https://${host}/blog/ai-email-generator-vs-manual-writing`,
+      `https://${host}/blog/recruiter-outreach-strategy-guide`,
+      `https://${host}/blog/common-mistakes-emailing-recruiters`,
+    ];
+
+    try {
+      const response = await fetch('https://api.indexnow.org/indexnow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({
+          host,
+          key,
+          keyLocation,
+          urlList: targetUrls,
+        }),
+      });
+
+      return {
+        success: response.ok || response.status === 200 || response.status === 202,
+        statusCode: response.status,
+        submittedUrlsCount: targetUrls.length,
+        timestamp: new Date().toISOString(),
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        error: err.message || 'Failed to ping IndexNow',
+        submittedUrlsCount: 0,
+      };
+    }
+  }
+
+  /**
    * Helper: Parse robots.txt accessibility
    */
   private static async checkRobotsAccessibility() {

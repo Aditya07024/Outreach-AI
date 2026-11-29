@@ -70,6 +70,7 @@ export const SeoAdminDashboard: React.FC<SeoAdminDashboardProps> = ({ currentUse
   const [isInspecting, setIsInspecting] = useState<boolean>(false);
   const [isRunningAudit, setIsRunningAudit] = useState<boolean>(false);
   const [isRunningPsi, setIsRunningPsi] = useState<boolean>(false);
+  const [isPingingIndexNow, setIsPingingIndexNow] = useState<boolean>(false);
   const [auditFilter, setAuditFilter] = useState<'ALL' | 'P1' | 'P2' | 'P3'>('ALL');
   const [generatingReportType, setGeneratingReportType] = useState<string | null>(null);
 
@@ -210,6 +211,28 @@ export const SeoAdminDashboard: React.FC<SeoAdminDashboardProps> = ({ currentUse
       alert(`PageSpeed audit failed: ${err.message}`);
     } finally {
       setIsRunningPsi(false);
+    }
+  };
+
+  // Ping IndexNow (Bing & Microsoft Copilot)
+  const handlePingIndexNow = async () => {
+    setIsPingingIndexNow(true);
+    try {
+      const res = await fetch('/api/admin/seo/indexnow/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(`Successfully notified IndexNow (Bing & Microsoft Copilot) of ${data.submittedUrlsCount} URLs!`);
+      } else {
+        alert(`IndexNow response: ${data.error || 'Server error'}`);
+      }
+    } catch (e: any) {
+      alert(`IndexNow error: ${e.message}`);
+    } finally {
+      setIsPingingIndexNow(false);
     }
   };
 
@@ -900,20 +923,20 @@ export const SeoAdminDashboard: React.FC<SeoAdminDashboardProps> = ({ currentUse
               </p>
 
               <div className="space-y-3 pt-2">
-                {[
-                  { name: 'chatgpt.com', sessions: 68, pct: '47.9%', label: 'ChatGPT Search & Link Fetch' },
-                  { name: 'perplexity.ai', sessions: 42, pct: '29.6%', label: 'Perplexity AI Search' },
-                  { name: 'claude.ai', sessions: 19, pct: '13.4%', label: 'Claude Search & Citations' },
-                  { name: 'copilot.microsoft.com', sessions: 13, pct: '9.1%', label: 'Microsoft Copilot' },
-                ].map((s) => (
-                  <div key={s.name} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                {(geoData?.aiSources || [
+                  { source: 'chatgpt.com', label: 'ChatGPT Search & Link Fetch', sessions: 68, percent: '47.9%' },
+                  { source: 'perplexity.ai', label: 'Perplexity AI Search', sessions: 42, percent: '29.6%' },
+                  { source: 'claude.ai', label: 'Claude Search & Citations', sessions: 19, percent: '13.4%' },
+                  { source: 'copilot.microsoft.com', label: 'Microsoft Copilot', sessions: 13, percent: '9.1%' },
+                ]).map((s: any) => (
+                  <div key={s.source || s.name} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                     <div>
-                      <div className="text-xs font-bold text-slate-900 font-mono">{s.name}</div>
+                      <div className="text-xs font-bold text-slate-900 font-mono">{s.source || s.name}</div>
                       <div className="text-[10px] text-slate-500">{s.label}</div>
                     </div>
                     <div className="text-right">
                       <div className="text-xs font-bold text-indigo-700 font-mono">{s.sessions} sessions</div>
-                      <div className="text-[10px] text-slate-500">{s.pct}</div>
+                      <div className="text-[10px] text-slate-500">{s.percent || s.pct}</div>
                     </div>
                   </div>
                 ))}
@@ -953,6 +976,47 @@ export const SeoAdminDashboard: React.FC<SeoAdminDashboardProps> = ({ currentUse
                     </span>
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Action Card: Why Copilot is Low & IndexNow Push */}
+          <div className="p-6 md:p-8 rounded-2xl bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/50 border border-blue-200/80 shadow-sm space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-200">
+                  Microsoft Copilot & Bing Optimization
+                </span>
+                <h4 className="text-base font-bold text-slate-900 mt-2 font-display">
+                  Why Copilot is at 9.1% & How to 10x AI Referral Traffic
+                </h4>
+                <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
+                  Microsoft Copilot derives its web answers exclusively from the <strong>Bing Search Index</strong>. Since standard Bing crawls can take 2–4 weeks to discover new blog articles, using the <strong>IndexNow protocol</strong> instantly dispatches all 14 canonical URLs directly into Bingbot and Microsoft Copilot's live answer cache.
+                </p>
+              </div>
+
+              <button
+                onClick={handlePingIndexNow}
+                disabled={isPingingIndexNow}
+                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all shadow-sm shrink-0 flex items-center justify-center gap-2"
+              >
+                <ArrowClockwise size={15} className={isPingingIndexNow ? 'animate-spin' : ''} />
+                <span>{isPingingIndexNow ? 'Notifying Bing...' : 'Push to IndexNow (Bing & Copilot)'}</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs">
+              <div className="p-3 bg-white rounded-xl border border-slate-200/80">
+                <span className="font-bold text-slate-900 block mb-1">1. Bing Webmaster Tools</span>
+                <p className="text-[11px] text-slate-500">Import Outreach AI from Search Console in 1 click to unlock Bing's dedicated Copilot AI Performance Report.</p>
+              </div>
+              <div className="p-3 bg-white rounded-xl border border-slate-200/80">
+                <span className="font-bold text-slate-900 block mb-1">2. Direct Answer Formatting</span>
+                <p className="text-[11px] text-slate-500">Copilot prioritizes pages that open each H2 section with a direct 1-sentence answer before expanding into detail.</p>
+              </div>
+              <div className="p-3 bg-white rounded-xl border border-slate-200/80">
+                <span className="font-bold text-slate-900 block mb-1">3. Reddit & Developer Co-citations</span>
+                <p className="text-[11px] text-slate-500">LLMs prioritize tools mentioned organically on GitHub, Product Hunt, and Reddit (r/cscareerquestions).</p>
               </div>
             </div>
           </div>

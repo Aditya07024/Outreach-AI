@@ -168,6 +168,20 @@ router.patch('/findings/:id', async (req: AuthenticatedRequest, res: Response) =
 });
 
 /**
+ * POST /api/admin/seo/indexnow/submit
+ */
+router.post('/indexnow/submit', async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { urls } = req.body;
+    const result = await SeoAnalyticsService.submitIndexNow(urls);
+    res.json(result);
+  } catch (err: any) {
+    logger.error('API', `[SEO Admin] IndexNow error: ${err.message}`);
+    res.status(500).json({ error: 'Failed to submit IndexNow ping' });
+  }
+});
+
+/**
  * GET /api/admin/seo/keywords
  */
 router.get('/keywords', async (req: AuthenticatedRequest, res: Response) => {
