@@ -2071,16 +2071,16 @@ export const Campaigns: React.FC = () => {
                                       onClick={() => openContactEditor(contact)}
                                       className="flex items-center gap-1.5 px-3 py-1.5 bg-white/90 hover:bg-[#FF6B1A] hover:text-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[10px] text-[10.5px] transition-all cursor-pointer shadow-2xs group"
                                     >
-                                      <Sparkle className="w-3.5 h-3.5 text-[#FF6B1A] group-hover:text-white" weight="fill" />
+                                      {/* <Sparkle className="w-3.5 h-3.5 text-[#FF6B1A] group-hover:text-white" weight="fill" /> */}
                                       <span>Review Email</span>
                                     </button>
-                                    <button
+                                    {/* <button
                                       onClick={() => handleRegenerateContactDirect(contact.id)}
                                       className="p-1.5 bg-white/70 hover:bg-white text-[#735E50] hover:text-[#2A1A0F] rounded-[8px] border border-[rgba(42,26,15,0.08)] transition-colors cursor-pointer"
                                       title="Regenerate this specific email using AI"
                                     >
                                       <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
-                                    </button>
+                                    </button> */}
                                   </div>
                                 ) : (
                                   <button
@@ -2493,14 +2493,14 @@ export const Campaigns: React.FC = () => {
                         <h3 className="text-sm font-extrabold text-[#2A1A0F] uppercase tracking-wider">Review Personalized Email Pitch</h3>
                         <p className="text-[11px] text-[#735E50]">Candidate Recipient: <span className="font-mono text-[#2A1A0F] font-bold">{editContact.email}</span></p>
                       </div>
-                      <button
+                      {/* <button
                         onClick={() => handleRegenerateContactAI()}
                         disabled={isSavingContact}
                         className="flex items-center gap-1.5 px-3 py-1.5 bg-white/80 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[10.5px] text-[#2A1A0F] font-bold rounded-[12px] transition-all cursor-pointer disabled:opacity-40 shadow-2xs"
                       >
                         <Sparkle className="w-3.5 h-3.5 text-[#FF6B1A]" weight="fill" />
                         <span>Regen with AI</span>
-                      </button>
+                      </button> */}
                     </div>
 
                     <div className="space-y-4">
