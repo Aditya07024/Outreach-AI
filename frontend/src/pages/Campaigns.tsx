@@ -1773,17 +1773,6 @@ export const Campaigns: React.FC = () => {
                               <span>Share Contacts</span>
                             </button>
 
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActionsMenuOpen(false);
-                                triggerAction('retry');
-                              }}
-                              className="w-full px-3.5 py-2 text-left hover:bg-stone-50 flex items-center gap-2 font-medium"
-                            >
-                              <ArrowCounterClockwise className="w-4 h-4 text-[#735E50]" weight="bold" />
-                              <span>Retry Failed Mails</span>
-                            </button>
 
                             <button
                               type="button"
@@ -1854,8 +1843,8 @@ export const Campaigns: React.FC = () => {
                   { id: 'contacts', label: 'Recruiter Emails Table', icon: <Users className="w-4 h-4" weight="duotone" />, count: campaignDetails.contacts?.length || 0 },
                   { id: 'import', label: 'Add & Import Emails', icon: <Plus className="w-4 h-4" weight="bold" /> },
                   { id: 'template', label: 'Email Template & Rules', icon: <GearSix className="w-4 h-4" weight="duotone" /> },
-                  { id: 'exclusions', label: 'Do Not Contact List', icon: <Prohibit className="w-4 h-4" weight="bold" />, count: (editExcludedEmails ? editExcludedEmails.split(',').filter(x => x.trim().length > 0).length : 0) },
-                  { id: 'logs', label: 'Live Dispatch Console', icon: <Terminal className="w-4 h-4" weight="duotone" />, count: activityLogs.length },
+                  { id: 'exclusions', label: 'Excluded Contacts', icon: <Prohibit className="w-4 h-4" weight="bold" />, count: (editExcludedEmails ? editExcludedEmails.split(',').filter(x => x.trim().length > 0).length : 0) },
+                  // { id: 'logs', label: 'Live Dispatch Console', icon: <Terminal className="w-4 h-4" weight="duotone" />, count: activityLogs.length },
                 ].map((tab) => {
                   const isActive = detailTab === tab.id;
                   return (
@@ -2157,21 +2146,6 @@ export const Campaigns: React.FC = () => {
               {/* ========================================================= */}
               {detailTab === 'import' && (
                 <div className="campaign-reveal space-y-4">
-                  <Glass variant="surface" radius="inner" className="p-5 flex items-center justify-between shadow-sm">
-                    <div>
-                      <h3 className="text-sm font-extrabold text-[#2A1A0F]">Email Importer & Sync Engine</h3>
-                      <p className="text-[11px] text-[#735E50] mt-0.5">
-                        Add candidates via spreadsheet, bulk email paste, manual entry, or shared campaign code.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setDetailTab('contacts')}
-                      className="px-3.5 py-1.5 bg-white/80 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[10px] text-xs shadow-2xs"
-                    >
-                      Return to Emails Queue
-                    </button>
-                  </Glass>
 
                   <ImportWizard 
                     campaignId={selectedCampId} 

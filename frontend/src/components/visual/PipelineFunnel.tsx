@@ -28,12 +28,12 @@ export const PipelineFunnel: React.FC<PipelineFunnelProps> = ({
       icon: Users,
       status: contactsCount > 0 ? 'completed' : 'pending',
     },
-    {
-      label: 'Emails Written',
-      count: draftsCount,
-      icon: Sparkle,
-      status: draftsCount > 0 ? 'completed' : contactsCount > 0 ? 'active' : 'pending',
-    },
+    // {
+    //   label: 'Emails Ready to send',
+    //   count: draftsCount,
+    //   icon: Sparkle,
+    //   status: draftsCount > 0 ? 'completed' : contactsCount > 0 ? 'active' : 'pending',
+    // },
     {
       label: 'Ready to Send',
       count: reviewCount,
@@ -51,17 +51,17 @@ export const PipelineFunnel: React.FC<PipelineFunnelProps> = ({
   return (
     <div className="relative w-full py-2">
       {/* Background Connecting Track Line (Positioned exactly at y=28px, center of 56px circles) */}
-      <div className="absolute top-[28px] left-[12%] right-[12%] h-[2px] bg-stone-200 z-0" />
+      {/* <div className="absolute top-[28px] left-[12%] right-[12%] h-[2px] bg-stone-200 z-0" /> */}
 
       {/* Active Connecting Progress Line (Hidden beneath circles by z-index and solid circle masks) */}
       <div
-        className="absolute top-[28px] left-[12%] h-[2px] bg-gradient-to-r from-[#1DA365] via-[#D99B00] to-[#FF6B1A] z-0 transition-all duration-700"
+        // className="absolute top-[28px] left-[12%] h-[2px] bg-gradient-to-r from-[#1DA365] via-[#D99B00] to-[#FF6B1A] z-0 transition-all duration-700"
         style={{
-          width: sentCount > 0 ? '76%' : reviewCount > 0 ? '51%' : draftsCount > 0 ? '26%' : '0%',
+          width: sentCount > 0 ? '76%' : reviewCount > 0 ? '51%' : draftsCount > 0 ? '96%' : '0%',
         }}
       />
 
-      <div className="grid grid-cols-4 gap-2 relative z-10">
+      <div className="grid grid-cols-3 gap-2 relative z-10">
         {steps.map((step, idx) => {
           const Icon = step.icon;
           const isDone = step.status === 'completed';
