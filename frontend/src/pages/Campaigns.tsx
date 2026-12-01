@@ -2064,31 +2064,22 @@ export const Campaigns: React.FC = () => {
                                 </span>
                               </td>
 
-                              <td className="p-4">
+                              <td className="p-5">
                                 {contact.emailSubject ? (
-                                  <div className="flex items-center gap-2.5">
+                                  <div className="flex items-center">
                                     <button
                                       onClick={() => openContactEditor(contact)}
-                                      className="flex items-center gap-1.5 px-3 py-1.5 bg-white/90 hover:bg-[#FF6B1A] hover:text-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[10px] text-[10.5px] transition-all cursor-pointer shadow-2xs group"
+                                      className="flex items-center px-3 py-1.5 bg-white/90 hover:bg-[#FF6B1A] hover:text-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[10px] text-[10.5px] transition-all cursor-pointer shadow-2xs group"
                                     >
-                                      {/* <Sparkle className="w-3.5 h-3.5 text-[#FF6B1A] group-hover:text-white" weight="fill" /> */}
                                       <span>Review Email</span>
                                     </button>
-                                    {/* <button
-                                      onClick={() => handleRegenerateContactDirect(contact.id)}
-                                      className="p-1.5 bg-white/70 hover:bg-white text-[#735E50] hover:text-[#2A1A0F] rounded-[8px] border border-[rgba(42,26,15,0.08)] transition-colors cursor-pointer"
-                                      title="Regenerate this specific email using AI"
-                                    >
-                                      <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
-                                    </button> */}
                                   </div>
                                 ) : (
                                   <button
                                     onClick={() => handleRegenerateContactDirect(contact.id)}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FF6B1A]/10 hover:bg-[#FF6B1A] hover:text-white border border-[#FF6B1A]/25 text-[#FF6B1A] font-bold rounded-[10px] text-[10.5px] transition-all cursor-pointer shadow-2xs"
-                                    title="Generate email for this contact using AI"
+                                    className="flex items-center px-3 py-1.5 bg-[#FF6B1A]/10 hover:bg-[#FF6B1A] hover:text-white border border-[#FF6B1A]/25 text-[#FF6B1A] font-bold rounded-[10px] text-[10.5px] transition-all cursor-pointer shadow-2xs"
+                                    title="Generate email for this contact"
                                   >
-                                    <Sparkle className="w-3.5 h-3.5" weight="fill" />
                                     <span>Draft Pitch</span>
                                   </button>
                                 )}
