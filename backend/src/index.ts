@@ -24,6 +24,7 @@ import logsRoutes from './routes/logs.routes';
 import healthRoutes from './routes/health.routes';
 import adminRoutes from './routes/admin.routes';
 import extensionRoutes from './routes/extension.routes';
+import easyApplyRoutes from './routes/easyApply.routes';
 import unsubscribeRoutes from './routes/unsubscribe.routes';
 import searchConsoleRoutes from './routes/searchConsole.routes';
 import seoAdminRoutes from './routes/seoAdmin.routes';
@@ -77,6 +78,7 @@ app.use('/api/logs', requireAuth, logsRoutes);
 app.use('/api/admin', requireAuth, adminRoutes);
 app.use('/api/admin/seo', seoAdminRoutes);
 app.use('/api/extension', requireAuth, extensionRoutes);
+app.use('/api/easy-apply', requireAuth, easyApplyRoutes);
 app.use('/api/search-console', searchConsoleRoutes);
 
 // Catch-all 404

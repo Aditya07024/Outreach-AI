@@ -6,6 +6,7 @@
 
 import { extractEmails, extractEmailsFromHTML, detectRelatedPages, isGmailAddress, type ExtractedEmail } from './extractor';
 import { detectCompany, type DetectedCompany } from './company-detector';
+import { easyApplyRunner } from './linkedin/easyApplyRunner';
 import {
   AutoScrollController,
   startAutoScroll,
@@ -33,6 +34,10 @@ async function scrapeVisiblePosts(): Promise<void> {
 interface ScanRequest {
   action: string;
   options?: any;
+  rule?: any;
+  rules?: any[];
+  submitMode?: 'auto' | 'manual';
+  choice?: any;
 }
 
 interface ScanResponse {
@@ -173,6 +178,71 @@ chrome.runtime.onMessage.addListener((message: ScanRequest, _sender, sendRespons
       relatedPages,
       url: window.location.href,
     });
+    return true;
+  }
+
+  // ─── LinkedIn Easy Apply Runner Actions ───
+  if (message.action === 'EASY_APPLY_START') {
+    easyApplyRunner.start(message.options);
+    sendResponse({ status: 'started', runStatus: easyApplyRunner.getStatus() });
+    return true;
+  }
+
+  if (message.action === 'EASY_APPLY_PAUSE') {
+    easyApplyRunner.pause();
+    sendResponse({ runStatus: easyApplyRunner.getStatus() });
+    return true;
+  }
+
+  if (message.action === 'EASY_APPLY_RESUME') {
+    easyApplyRunner.resume();
+    sendResponse({ runStatus: easyApplyRunner.getStatus() });
+    return true;
+  }
+
+  if (message.action === 'EASY_APPLY_RELOAD_AND_RESUME') {
+    easyApplyRunner.reloadRulesAndResume(message.rules || message.rule).then(() => {
+      sendResponse({ runStatus: easyApplyRunner.getStatus() });
+    });
+    return true;
+  }
+
+  if (message.action === 'EASY_APPLY_STOP') {
+    easyApplyRunner.stop();
+    sendResponse({ runStatus: easyApplyRunner.getStatus() });
+    return true;
+  }
+
+  if (message.action === 'EASY_APPLY_GET_STATUS') {
+    sendResponse({ runStatus: easyApplyRunner.getStatus() });
+    return true;
+  }
+
+  if (message.action === 'EASY_APPLY_SET_SUBMIT_MODE') {
+    easyApplyRunner.setSubmitMode(message.submitMode === 'manual' ? 'manual' : 'auto');
+    sendResponse({ runStatus: easyApplyRunner.getStatus() });
+    return true;
+  }
+
+  if (message.action === 'EASY_APPLY_MANUAL_SUBMIT_CHOICE') {
+    easyApplyRunner
+      .resolveManualSubmitChoice(message.choice || 'submit')
+      .then(() => {
+        sendResponse({ runStatus: easyApplyRunner.getStatus() });
+      });
+    return true;
+  }
+
+  if (message.action === 'EASY_APPLY_POST_SUBMIT_CHOICE') {
+    easyApplyRunner.resolvePostSubmitChoice(message.choice || 'no_thanks').then(() => {
+      sendResponse({ runStatus: easyApplyRunner.getStatus() });
+    });
+    return true;
+  }
+
+  if (message.action === 'EASY_APPLY_SKIP_BLOCKED') {
+    easyApplyRunner.skipBlockedJob();
+    sendResponse({ runStatus: easyApplyRunner.getStatus() });
     return true;
   }
   

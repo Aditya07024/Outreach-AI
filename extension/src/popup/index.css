@@ -1,12 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
-/* ── Extension popup base styles ── */
+/* ── Extension side panel base styles ── */
 
 html, body, #root {
-  width: 420px;
-  min-height: 520px;
-  max-height: 600px;
+  width: 100%;
+  min-width: 280px;
+  height: 100vh;
+  min-height: 100vh;
   margin: 0;
   padding: 0;
   overflow-x: hidden;

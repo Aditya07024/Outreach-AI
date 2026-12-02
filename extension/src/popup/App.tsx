@@ -8,11 +8,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { LoginPanel } from './components/LoginPanel';
 import { ScanView } from './components/ScanView';
+import { EasyApplyView } from './components/EasyApplyView';
 import { SettingsPanel } from './components/SettingsPanel';
-import { Settings, ArrowLeft, LogOut, RefreshCw, AlertCircle } from 'lucide-react';
+import { Settings, ArrowLeft, LogOut, Mail, Briefcase } from 'lucide-react';
 
 /** View states */
 type View = 'scan' | 'settings';
+type OutreachPartition = 'mail' | 'easy_apply';
 
 /** Auth state */
 interface AuthState {
@@ -30,6 +32,7 @@ export const App: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [loadingTakingLong, setLoadingTakingLong] = useState(false);
   const [view, setView] = useState<View>('scan');
+  const [partition, setPartition] = useState<OutreachPartition>('mail');
 
   /** Check if user is already authenticated */
   const checkAuth = useCallback(async () => {
@@ -60,6 +63,20 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     checkAuth();
+
+    // Auto-select Easy Apply partition when user opens popup on a LinkedIn Jobs tab
+    chrome.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
+      const url = tabs[0]?.url || '';
+      if (url.includes('linkedin.com/jobs')) {
+        setPartition('easy_apply');
+      } else {
+        chrome.storage.local.get('outreach_popup_partition').then((res) => {
+          if (res.outreach_popup_partition === 'easy_apply') {
+            setPartition('easy_apply');
+          }
+        }).catch(() => {});
+      }
+    }).catch(() => {});
 
     // After 1.5s, flag that connection is taking longer than usual to show helper
     const timer = setTimeout(() => {
@@ -101,7 +118,7 @@ export const App: React.FC = () => {
   // Loading state with instant escape hatch / re-sign option
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[520px] px-6 py-8 animate-fade-in font-sans text-center">
+      <div className="flex flex-col items-center justify-center min-h-screen px-6 py-8 animate-fade-in font-sans text-center">
         <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shadow-lg shadow-violet-500/5 mb-4">
           <img src="/logo.png" className="w-9 h-9 object-contain" alt="Logo" />
         </div>
@@ -143,7 +160,7 @@ export const App: React.FC = () => {
 
   // Authenticated — show main app
   return (
-    <div className="flex flex-col h-full min-h-[520px] animate-fade-in font-sans">
+    <div className="flex flex-col h-screen min-h-screen animate-fade-in font-sans">
       {/* ─── Top Bar ─── */}
       <header className="flex items-center justify-between px-4 py-2.5 border-b border-zinc-800/60 gradient-header">
         <div className="flex items-center gap-2">
@@ -188,9 +205,45 @@ export const App: React.FC = () => {
         </div>
       </header>
 
+      {/* ─── Partition Switcher (Mail Outreach | Easy Apply) ─── */}
+      {view === 'scan' && (
+        <div className="px-3 py-2 border-b border-zinc-800/60 bg-zinc-950/60">
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zinc-900 border border-zinc-800/80">
+            <button
+              onClick={() => {
+                setPartition('mail');
+                chrome.storage.local.set({ outreach_popup_partition: 'mail' }).catch(() => {});
+              }}
+              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                partition === 'mail'
+                  ? 'bg-zinc-800 text-zinc-100 shadow-sm'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              <Mail className="w-3.5 h-3.5 text-violet-400" />
+              Mail Outreach
+            </button>
+            <button
+              onClick={() => {
+                setPartition('easy_apply');
+                chrome.storage.local.set({ outreach_popup_partition: 'easy_apply' }).catch(() => {});
+              }}
+              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                partition === 'easy_apply'
+                  ? 'bg-zinc-800 text-zinc-100 shadow-sm'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
+              Easy Apply
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ─── Content ─── */}
       <div className="flex-1 overflow-y-auto">
-        {view === 'scan' && <ScanView />}
+        {view === 'scan' && (partition === 'mail' ? <ScanView /> : <EasyApplyView />)}
         {view === 'settings' && <SettingsPanel onLogout={handleLogout} />}
       </div>
     </div>

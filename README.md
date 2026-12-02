@@ -180,8 +180,9 @@ You can host the application on cloud platforms. This guide outlines how to depl
    - `GOOGLE_CLIENT_SECRET`: *Your Google OAuth Client Secret.*
    - `GOOGLE_REDIRECT_URI`: `https://YOUR-BACKEND-NAME.onrender.com/api/auth/google/callback`
    - `FRONTEND_URL`: `https://YOUR-FRONTEND-NAME.vercel.app`
-   - `GROK_API_KEY`: *Your xAI API Key.*
-   - `GROK_MODEL`: `grok-2-1212`
+   - `FREE_LLM_BASE_URL`: *Your FreeLLMAPI OpenAI-compatible gateway URL.*
+   - `FREE_LLM_API_KEY`: *Your FreeLLMAPI API Key.*
+   - `FREE_LLM_MODEL`: `auto`
 6. Click **Create Web Service**. Once deployed, copy your Render Web Service URL.
 
 ### Step 2: Deploy Frontend to Vercel

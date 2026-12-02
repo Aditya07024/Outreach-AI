@@ -11,11 +11,14 @@ node_modules/
 **/.env
 **/.env.local
 
-# Build folders
+# Build folders & packaged keys
 dist/
 **/dist/
+**/.test-dist/
 build/
 .tsbuildinfo
+*.pem
+*.crx
 
 # Uploads and temporary assets
 backend/uploads/

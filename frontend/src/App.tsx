@@ -28,6 +28,8 @@ const Settings = React.lazy(() => import('./pages/Settings').then(m => ({ defaul
 const Subscription = React.lazy(() => import('./pages/Subscription').then(m => ({ default: m.Subscription })));
 const AdminPortal = React.lazy(() => import('./pages/AdminPortal').then(m => ({ default: m.AdminPortal })));
 const SeoAdminDashboard = React.lazy(() => import('./pages/SeoAdminDashboard').then(m => ({ default: m.SeoAdminDashboard })));
+const EasyApplySetup = React.lazy(() => import('./pages/EasyApplySetup').then(m => ({ default: m.EasyApplySetup })));
+const EasyApplyHistory = React.lazy(() => import('./pages/EasyApplyHistory').then(m => ({ default: m.EasyApplyHistory })));
 import { AppShellSkeleton } from './components/skeleton';
 import { AnalyticsTracker } from './components/AnalyticsTracker';
 
@@ -48,8 +50,11 @@ let activeTokenResolver: () => Promise<string | null> = async () => {
   } catch (err) {}
   return localStorage.getItem('token');
 };
+const isLocalhost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'https://api.outreachai.aditya07.me';
+  import.meta.env.VITE_API_URL || (isLocalhost ? '' : 'https://api.outreachai.aditya07.me');
 // Global fetch interceptor to append authorization token & handle 401s for backend API calls
 const originalFetch = window.fetch;
 
@@ -65,18 +70,20 @@ window.fetch = async (input, init) => {
   const isInternalApi =
     originalUrl.startsWith('/api') ||
     originalUrl.startsWith(`${window.location.origin}/api`) ||
-    originalUrl.startsWith(`${API_BASE_URL}/api`);
+    (API_BASE_URL ? originalUrl.startsWith(`${API_BASE_URL}/api`) : false);
 
   const isClerk = originalUrl.includes('clerk');
 
-  // Convert relative /api/... requests to VPS backend URL
+  // Convert relative /api/... requests to VPS backend URL (or keep relative in local dev so Vite proxies to :5000)
   let apiUrl = originalUrl;
 
   if (isInternalApi && !isClerk) {
     if (originalUrl.startsWith('/api')) {
-      apiUrl = `${API_BASE_URL}${originalUrl}`;
+      apiUrl = API_BASE_URL ? `${API_BASE_URL}${originalUrl}` : originalUrl;
     } else if (originalUrl.startsWith(`${window.location.origin}/api`)) {
-      apiUrl = originalUrl.replace(window.location.origin, API_BASE_URL);
+      apiUrl = API_BASE_URL
+        ? originalUrl.replace(window.location.origin, API_BASE_URL)
+        : originalUrl;
     }
   }
 
@@ -488,6 +495,22 @@ export const App: React.FC = () => {
                         element={
                           <PageWrapper title="Outreach History" setTitle={setCurrentTitle}>
                             <History />
+                          </PageWrapper>
+                        } 
+                      />
+                      <Route 
+                        path="/easy-apply" 
+                        element={
+                          <PageWrapper title="LinkedIn Easy Apply Setup" setTitle={setCurrentTitle}>
+                            <EasyApplySetup />
+                          </PageWrapper>
+                        } 
+                      />
+                      <Route 
+                        path="/easy-apply/history" 
+                        element={
+                          <PageWrapper title="Easy Apply History" setTitle={setCurrentTitle}>
+                            <EasyApplyHistory />
                           </PageWrapper>
                         } 
                       />

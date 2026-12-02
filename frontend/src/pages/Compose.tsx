@@ -241,7 +241,7 @@ export const Compose: React.FC<ComposeProps> = ({ gmailStatus }) => {
             </div>
             <div>
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">AI Writing Assistant</h3>
-              <p className="text-[10px] text-slate-500">Powered by xAI Grok</p>
+              <p className="text-[10px] text-slate-500">Powered by FreeLLMAPI</p>
             </div>
           </div>
 

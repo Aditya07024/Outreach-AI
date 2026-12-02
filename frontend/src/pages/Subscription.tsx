@@ -121,7 +121,7 @@ export const Subscription: React.FC<SubscriptionProps> = ({ user, onPaymentSucce
           {!isPaid && (
             <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
               <p className="text-[11px] text-slate-500 text-center sm:text-left">
-                Unlock all features including career outreach, Grok AI generators, campaigns, and resumes.
+                Unlock all features including career outreach, FreeLLMAPI generators, campaigns, and resumes.
               </p>
               <button
                 onClick={() => navigate('/')}
@@ -147,7 +147,7 @@ export const Subscription: React.FC<SubscriptionProps> = ({ user, onPaymentSucce
               { name: 'Campaign Creator', unlocked: true },
               { name: 'CSV Contact Uploader', unlocked: true },
               { name: 'PDF Resume Parser', unlocked: true },
-              { name: 'Grok-2 AI Draft Builder', unlocked: true },
+              { name: 'FreeLLMAPI Draft Builder', unlocked: true },
               { name: 'Anti-Spam Sequential Sending', unlocked: true },
               { name: 'System Performance Logs', unlocked: true },
               { name: 'Gmail API OAuth 2.0 Connection', unlocked: isPaid }

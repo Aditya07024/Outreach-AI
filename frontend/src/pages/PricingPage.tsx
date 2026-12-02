@@ -254,7 +254,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ user, onPaymentSuccess
             <div className="space-y-3 pt-2 border-t border-slate-100">
               {[
                 'Full access to AI Campaigns & Contacts',
-                // 'Grok AI Email Generator',
+                'FreeLLMAPI Email Generator',
                 'Gmail API OAuth Integration',
                 'Anti-Spam Sequential Sending',
                 'Cancel anytime'
@@ -374,7 +374,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ user, onPaymentSuccess
       <div className="border border-slate-200 bg-white rounded-2xl p-6 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center sm:text-left shadow-sm">
         {[
           { title: 'Secure Checkouts', desc: 'Encrypted via Razorpay gateway.', icon: ShieldCheck },
-          // { title: 'Grok-2 AI Included', desc: 'Direct access to advanced outreach templates.', icon: Sparkles },
+          { title: 'FreeLLMAPI Included', desc: 'Direct access to AI outreach drafting.', icon: Sparkles },
           { title: 'Anti-Spam Safety', desc: 'Custom intervals preserve sender score.', icon: Send }
         ].map((item, idx) => (
           <div key={idx} className="space-y-1">

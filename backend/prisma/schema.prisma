@@ -49,32 +49,36 @@ model GmailCredentials {
 }
 
 model User {
-  id           Int            @id @default(autoincrement())
-  email        String?        @unique
-  role         String         @default("paid_user")
-  paid         Boolean        @default(false)
-  plan         String?
-  paidUntil    DateTime?
-  trialEndsAt  DateTime?
-  createdAt    DateTime       @default(now())
-  lastActiveAt DateTime?
-  clerkId      String?        @unique
-  campaigns    Campaign[]
-  EmailHistory EmailHistory[]
-  logs         Log[]
-  resumes      Resume[]
+  id                  Int                 @id @default(autoincrement())
+  email               String?             @unique
+  role                String              @default("paid_user")
+  paid                Boolean             @default(false)
+  plan                String?
+  paidUntil           DateTime?
+  trialEndsAt         DateTime?
+  createdAt           DateTime            @default(now())
+  lastActiveAt        DateTime?
+  clerkId             String?             @unique
+  campaigns           Campaign[]
+  EmailHistory        EmailHistory[]
+  logs                Log[]
+  resumes             Resume[]
+  easyApplyProfile    EasyApplyProfile?
+  easyApplyRules      EasyApplyRule[]
+  jobApplicationLogs  JobApplicationLog[]
 }
 
 model Resume {
-  id          Int        @id @default(autoincrement())
-  name        String
-  filePath    String?
-  fileContent String?
-  description String?
-  uploadedAt  DateTime   @default(now())
-  userId      Int?
-  campaigns   Campaign[]
-  user        User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                Int                @id @default(autoincrement())
+  name              String
+  filePath          String?
+  fileContent       String?
+  description       String?
+  uploadedAt        DateTime           @default(now())
+  userId            Int?
+  campaigns         Campaign[]
+  easyApplyProfiles EasyApplyProfile[]
+  user              User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Campaign {
@@ -351,5 +355,127 @@ model SeoMonitoringJob {
   createdAt  DateTime  @default(now())
 
   @@index([jobType, status])
+}
+
+model EasyApplyProfile {
+  id                    Int      @id @default(autoincrement())
+  userId                Int      @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Candidate Identity & Contact
+  firstName             String   @default("")
+  middleName            String   @default("")
+  lastName              String   @default("")
+  email                 String   @default("")
+  phone                 String   @default("")
+  currentCity           String   @default("")
+  street                String   @default("")
+  state                 String   @default("")
+  zipcode               String   @default("")
+  country               String   @default("")
+
+  // Experience & Links
+  yearsOfExperience     Int      @default(0)
+  didMasters            Boolean  @default(false)
+  recentEmployer        String   @default("")
+  linkedinUrl           String   @default("")
+  portfolioUrl          String   @default("")
+  headline              String   @default("")
+  summary               String   @default("")
+  coverLetter           String   @default("")
+
+  // Work Authorization & Compensation
+  requireVisa           String   @default("No")
+  legallyAuthorized     String   @default("Yes")
+  citizenshipStatus     String   @default("")
+  securityClearance     Boolean  @default(false)
+  desiredSalary         Int      @default(0)
+  currentSalary         Int      @default(0)
+  noticePeriodDays      Int      @default(0)
+  confidenceLevel       Int      @default(8)
+
+  // Optional EEO
+  gender                String   @default("Decline")
+  ethnicity             String   @default("Decline")
+  disabilityStatus      String   @default("Decline")
+  veteranStatus         String   @default("Decline")
+
+  // Resume Selection
+  defaultResumeId       Int?
+  defaultResume         Resume?  @relation(fields: [defaultResumeId], references: [id], onDelete: SetNull)
+  linkedInResumeName    String   @default("")
+  linkedInResumeDate    String   @default("")
+  alwaysUploadResume    Boolean  @default(false)
+
+  // Search & Filter Preferences
+  searchTerms           String[] @default([])
+  matchJobTitleToRoles  Boolean  @default(true)
+  searchLocation        String   @default("")
+  datePosted            String   @default("Past week")
+  sortBy                String   @default("Most recent")
+  experienceLevels      String[] @default([])
+  jobTypes              String[] @default([])
+  onSiteModes           String[] @default([])
+  easyApplyOnly         Boolean  @default(true)
+  under10Applicants     Boolean  @default(false)
+  followCompanies       Boolean  @default(false)
+  blacklistedCompanies  String[] @default([])
+  companyBadWords       String[] @default([])
+  companyGoodWords      String[] @default([])
+  jobBadWords           String[] @default([])
+  skipNonSponsoring     Boolean  @default(false)
+  skipSilentSponsorship Boolean  @default(false)
+
+  // Safety & Pacing
+  dailyLimit            Int      @default(25)
+  switchAfterCount      Int      @default(25)
+  minDelaySec           Int      @default(8)
+  maxDelaySec           Int      @default(22)
+  stopBeforeSubmit      Boolean  @default(true)
+  closeExternalTabs     Boolean  @default(true)
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model EasyApplyRule {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  keywordPattern String
+  matchType      String   @default("whole_word") // 'whole_word' | 'contains' | 'exact'
+  fieldType      String   @default("any")        // 'any' | 'text' | 'select' | 'radio' | 'textarea' | 'checkbox'
+  answer         String
+  priority       Int      @default(0)
+  hitCount       Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId, priority])
+}
+
+model JobApplicationLog {
+  id                    Int      @id @default(autoincrement())
+  userId                Int
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  linkedInJobId         String
+  title                 String
+  company               String
+  workLocation          String   @default("Unknown")
+  workStyle             String   @default("Unknown")
+  jobUrl                String
+  externalApplyUrl      String?
+  experienceRequired    Int?
+  hrName                String?
+  hrLinkedinUrl         String?
+  status                String   // 'APPLIED' | 'DRY_RUN' | 'SKIPPED' | 'FAILED' | 'EXTERNAL'
+  reason                String?
+  questionsAnsweredJson String?
+  resumeUsed            String?
+  resumeId              Int?
+  appliedAt             DateTime @default(now())
+
+  @@unique([userId, linkedInJobId])
+  @@index([userId, status, appliedAt])
 }
 

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node build.mjs",
     "build": "node build.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npx esbuild tests/linkedinEngine.test.ts --bundle --platform=node --format=esm --outfile=.test-dist/linkedinEngine.test.mjs && node --test .test-dist/linkedinEngine.test.mjs && rm -rf .test-dist"
   },
   "dependencies": {
     "lucide-react": "^1.24.0",

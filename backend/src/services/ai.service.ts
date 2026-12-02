@@ -1,6 +1,6 @@
-import OpenAI from 'openai';
 import prisma from '../utils/prisma';
 import { logger } from '../utils/logger';
+import { extractJsonObject, getFreeLlmClient, getFreeLlmModel } from '../utils/freeLlmClient';
 
 interface EmailGenerationResult {
   subject: string;
@@ -8,15 +8,8 @@ interface EmailGenerationResult {
 }
 
 export class AIService {
-  private static getOpenAIClient(apiKey: string): OpenAI {
-    return new OpenAI({
-      apiKey,
-      baseURL: 'https://api.xai.com/v1',
-    });
-  }
-
   /**
-   * Generates a personalized email for a contact based on global settings
+   * Generates a personalized email for a contact based on global settings via FreeLLMAPI
    */
   static async generateEmail(contactId: number): Promise<EmailGenerationResult> {
     try {
@@ -37,23 +30,21 @@ export class AIService {
         throw new Error(`Settings not found for user ID ${userId}`);
       }
 
-      // Check if Grok API key is configured
-      const apiKey = process.env.GROK_API_KEY || '';
-      if (!apiKey || apiKey.includes('your_grok_api_key') || apiKey === 'xai-your-grok-api-key-here') {
+      // Check if FreeLLMAPI gateway is configured
+      const client = getFreeLlmClient(20000);
+      if (!client) {
         await logger.warn(
           'EMAIL_GENERATION',
-          `Grok API key is not configured. Generating template email for contact: ${contact.email}`
+          `FreeLLMAPI gateway is not configured. Generating template email for contact: ${contact.email}`
         );
         return this.generateFallbackTemplate(contact, settings);
       }
 
       // 2. Build the AI Context and Prompt
-      const openai = this.getOpenAIClient(apiKey);
-
       const systemPrompt = `You are a professional assistant generating highly personalized cold emails for job outreach.
-Your task is to write a compelling, custom email to a hiring contact and output it strictly in JSON format.
+Your task is to write a compelling, custom email to a hiring contact and output it strictly in JSON format with no surrounding markdown or commentary.
 
-Your output must be a valid JSON object matching this structure:
+Your output must be a valid JSON object matching this exact structure:
 {
   "subject": "Unique, eye-catching subject line",
   "body": "Natural, human-like email body"
@@ -89,12 +80,11 @@ ${settings.customPrompt}`;
 
 If only the email address is available, write a professional, high-converting, semi-generic cold email asking about software engineering opportunities.`;
 
-      await logger.info('EMAIL_GENERATION', `Calling Grok for contact: ${contact.email}`);
+      await logger.info('EMAIL_GENERATION', `Calling FreeLLMAPI for contact: ${contact.email}`);
 
-      const model = process.env.GROK_MODEL || 'grok-2-1212';
-      const response = await openai.chat.completions.create({
-        model: model,
-        response_format: { type: 'json_object' },
+      const model = getFreeLlmModel();
+      const response = await client.chat.completions.create({
+        model,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },
@@ -104,15 +94,15 @@ If only the email address is available, write a professional, high-converting, s
 
       const content = response.choices[0]?.message?.content;
       if (!content) {
-        throw new Error('Grok returned an empty response');
+        throw new Error('FreeLLMAPI returned an empty response');
       }
 
-      const parsed: EmailGenerationResult = JSON.parse(content);
-      if (!parsed.subject || !parsed.body) {
-        throw new Error('Grok JSON response missing subject or body fields');
+      const parsed = extractJsonObject<EmailGenerationResult>(content);
+      if (!parsed || !parsed.subject || !parsed.body) {
+        throw new Error('FreeLLMAPI JSON response missing subject or body fields');
       }
 
-      await logger.info('EMAIL_GENERATION', `Successfully generated email via Grok for: ${contact.email}`);
+      await logger.info('EMAIL_GENERATION', `Successfully generated email via FreeLLMAPI for: ${contact.email}`);
       return {
         subject: parsed.subject.trim(),
         body: parsed.body.trim(),
@@ -120,9 +110,9 @@ If only the email address is available, write a professional, high-converting, s
     } catch (error: any) {
       await logger.warn(
         'EMAIL_GENERATION',
-        `Grok generation failed for contact ID ${contactId} (${error.message || error}). Falling back to template cover letter.`
+        `FreeLLMAPI generation failed for contact ID ${contactId} (${error.message || error}). Falling back to template cover letter.`
       );
-      
+
       try {
         const contact = await prisma.contact.findUnique({ where: { id: contactId } });
         const settings = await prisma.settings.findUnique({ where: { id: 1 } });
@@ -130,15 +120,15 @@ If only the email address is available, write a professional, high-converting, s
           return this.generateFallbackTemplate(contact, settings);
         }
       } catch (innerErr) {
-        console.error('Failed to generate fallback after Grok failure', innerErr);
+        console.error('Failed to generate fallback after FreeLLMAPI failure', innerErr);
       }
-      
+
       throw error;
     }
   }
 
   /**
-   * Local fallback template generation if Grok is not set up
+   * Local fallback template generation if FreeLLMAPI is unavailable or not set up
    */
   private static generateFallbackTemplate(contact: any, settings: any): EmailGenerationResult {
     const candidateName = settings.name || 'Candidate';
@@ -147,7 +137,7 @@ If only the email address is available, write a professional, high-converting, s
     const contactName = contact.firstName || 'Hiring Team';
 
     const subject = `Opportunities at ${companyName} - ${roleName} Application`;
-    
+
     let body = `Hi ${contactName},\n\n`;
     body += `I've been following ${companyName}'s work and am highly impressed by your engineering culture. I am reaching out to express interest in software development opportunities, specifically as a ${roleName}.\n\n`;
     body += `I bring strong experience in web technologies and software engineering. I love building performant products and working with modern stacks. You can find examples of my projects on my GitHub (${settings.github || 'GitHub'}) and view my portfolio at ${settings.portfolio || 'my portfolio'}.\n\n`;
@@ -164,7 +154,7 @@ If only the email address is available, write a professional, high-converting, s
   }
 
   /**
-   * Drafts an email directly for custom compose (on-the-fly)
+   * Drafts an email directly for custom compose (on-the-fly) via FreeLLMAPI
    */
   static async draftAIEmail(
     userId: number,
@@ -180,20 +170,18 @@ If only the email address is available, write a professional, high-converting, s
         throw new Error(`Settings not found for user ID ${userId}`);
       }
 
-      const apiKey = process.env.GROK_API_KEY || '';
-      if (!apiKey || apiKey.includes('your_grok_api_key') || apiKey === 'xai-your-grok-api-key-here') {
+      const client = getFreeLlmClient(20000);
+      if (!client) {
         return {
           subject: `Opportunities at ${company || 'your team'} - ${role || settings.preferredRole || 'Software Engineer'}`,
           body: `Hi,\n\nI am writing to express my interest in software engineering opportunities at ${company || 'your team'}, specifically for a ${role || settings.preferredRole || 'Software Engineer'} position.\n\nI have attached my resume for your review.\n\nBest regards,\n${settings.name}`
         };
       }
 
-      const openai = this.getOpenAIClient(apiKey);
-
       const systemPrompt = `You are a professional assistant generating highly personalized cold emails for job outreach.
-Your task is to write a compelling, custom email to a hiring contact and output it strictly in JSON format.
+Your task is to write a compelling, custom email to a hiring contact and output it strictly in JSON format with no surrounding markdown or commentary.
 
-Your output must be a valid JSON object matching this structure:
+Your output must be a valid JSON object matching this exact structure:
 {
   "subject": "Unique, eye-catching subject line",
   "body": "Natural, human-like email body"
@@ -223,10 +211,9 @@ ${settings.customPrompt}`;
 - Target Role: ${role || 'Software Engineer'}
 ${additionalContext ? `- Custom Guidelines/Context: ${additionalContext}` : ''}`;
 
-      const model = process.env.GROK_MODEL || 'grok-2-1212';
-      const response = await openai.chat.completions.create({
-        model: model,
-        response_format: { type: 'json_object' },
+      const model = getFreeLlmModel();
+      const response = await client.chat.completions.create({
+        model,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },
@@ -236,10 +223,14 @@ ${additionalContext ? `- Custom Guidelines/Context: ${additionalContext}` : ''}`
 
       const content = response.choices[0]?.message?.content;
       if (!content) {
-        throw new Error('Grok returned an empty response');
+        throw new Error('FreeLLMAPI returned an empty response');
       }
 
-      const parsed: EmailGenerationResult = JSON.parse(content);
+      const parsed = extractJsonObject<EmailGenerationResult>(content);
+      if (!parsed || !parsed.subject || !parsed.body) {
+        throw new Error('FreeLLMAPI JSON response missing subject or body fields');
+      }
+
       return {
         subject: parsed.subject.trim(),
         body: parsed.body.trim(),

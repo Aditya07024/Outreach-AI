@@ -110,7 +110,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     document.title = "Outreach AI – Smart B2B Cold Outreach & Career Email Automation";
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
-      metaDesc.setAttribute('content', 'Outreach AI helps businesses, sales teams, startup founders, and job seekers automate personalized cold emails using secure Google OAuth, Grok-2 AI, lead lists, and campaign tracking.');
+      metaDesc.setAttribute('content', 'Outreach AI helps businesses, sales teams, startup founders, and job seekers automate personalized cold emails using secure Google OAuth, FreeLLMAPI, lead lists, and campaign tracking.');
     }
   }, []);
 

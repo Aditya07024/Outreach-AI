@@ -93,7 +93,7 @@ const homepageBody = `
         Land Your Dream Engineering Role with AI Outreach
       </h1>
       <p class="text-lg md:text-xl text-neutral-600 max-w-2xl mx-auto mb-8 leading-relaxed">
-        Extract verified recruiter email addresses from web pages and LinkedIn, draft hyper-personalized application emails using Grok & OpenAI, attach your resume, and send safely through your personal Gmail account via official Google OAuth.
+        Extract verified recruiter email addresses from web pages and LinkedIn, draft hyper-personalized application emails using FreeLLMAPI, attach your resume, and send safely through your personal Gmail account via official Google OAuth.
       </p>
       <div class="flex flex-wrap items-center justify-center gap-4">
         <a href="/pricing" class="px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-base shadow-lg transition-all">
@@ -117,7 +117,7 @@ const homepageBody = `
         </article>
         <article class="p-6 bg-white rounded-2xl border border-neutral-200 shadow-sm">
           <h3 class="text-xl font-bold text-neutral-900 mb-2">Personalized AI Email Writing</h3>
-          <p class="text-sm text-neutral-600 leading-relaxed">Generates tailored cold emails matching candidate skills, portfolio links, and internships to targeted job descriptions using advanced Grok and OpenAI models.</p>
+          <p class="text-sm text-neutral-600 leading-relaxed">Generates tailored cold emails matching candidate skills, portfolio links, and internships to targeted job descriptions using FreeLLMAPI language models.</p>
         </article>
         <article class="p-6 bg-white rounded-2xl border border-neutral-200 shadow-sm">
           <h3 class="text-xl font-bold text-neutral-900 mb-2">Direct Gmail OAuth 2.0 Integration</h3>

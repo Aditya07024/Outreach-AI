@@ -31,6 +31,8 @@ import {
   LockSimple,
   WarningCircle,
   ArrowLeft,
+  Briefcase,
+  ListChecks,
 } from '@phosphor-icons/react';
 
 gsap.registerPlugin(Flip);
@@ -179,6 +181,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { to: '/', name: 'Overview', icon: SquaresFour, badge: null },
         { to: '/campaigns', name: 'Email Folders', icon: Stack, badge: null },
         { to: '/outbox', name: 'Review Emails', icon: Tray, badge: null },
+      ],
+    },
+    {
+      title: 'LinkedIn Easy Apply',
+      items: [
+        { to: '/easy-apply', name: 'Easy Apply Setup', icon: Briefcase, badge: null },
+        { to: '/easy-apply/history', name: 'Applied Jobs', icon: ListChecks, badge: null },
       ],
     },
     {
