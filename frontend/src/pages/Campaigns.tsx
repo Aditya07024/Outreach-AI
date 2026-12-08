@@ -37,6 +37,8 @@ import {
   SquaresFour,
   ListBullets,
   CaretDown,
+  CaretLeft,
+  CaretRight,
   PaperPlaneRight,
   Tray,
   Users,
@@ -91,9 +93,12 @@ export const Campaigns: React.FC = () => {
   const [isImportingShared, setIsImportingShared] = useState(false);
   const [newImportCampName, setNewImportCampName] = useState('');
   
-  // Contact list pagination state (50 contacts per batch for smooth scrolling)
-  const [visibleContactsCount, setVisibleContactsCount] = useState(50);
-  const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
+  // Backend-paginated contacts state (50 per page)
+  const CONTACTS_PER_PAGE = 50;
+  const [contactPage, setContactPage] = useState(1);
+  const [debouncedContactSearch, setDebouncedContactSearch] = useState('');
+  const [isLoadingContactsPage, setIsLoadingContactsPage] = useState(false);
+  const contactsTableRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   
   // Create campaign modal form state
@@ -135,6 +140,8 @@ export const Campaigns: React.FC = () => {
 
   // Gmail Modal states
   const [isDeletingGmail, setIsDeletingGmail] = useState(false);
+  const [isLoadingGmailModal, setIsLoadingGmailModal] = useState(false);
+  const [gmailModalContacts, setGmailModalContacts] = useState<Contact[]>([]);
   const [showGmailModal, setShowGmailModal] = useState(false);
   const [gmailSearchTerm, setGmailSearchTerm] = useState('');
   const [selectedGmailIds, setSelectedGmailIds] = useState<number[]>([]);
@@ -222,18 +229,50 @@ export const Campaigns: React.FC = () => {
     }
   };
 
-  const fetchCampaignDetails = async (id: number) => {
+  const fetchCampaignDetails = async (
+    id: number,
+    options?: {
+      page?: number;
+      search?: string;
+      status?: string;
+      showPageLoader?: boolean;
+    }
+  ) => {
+    const targetPage = options?.page ?? contactPage;
+    const targetSearch = options?.search ?? debouncedContactSearch;
+    const targetStatus = options?.status ?? contactStatusFilter;
+
     if (!campaignDetails || campaignDetails.id !== id) {
       setIsLoadingDetails(true);
+    } else if (options?.showPageLoader) {
+      setIsLoadingContactsPage(true);
     }
+
     try {
-      const response = await fetch(`/api/campaigns/${id}`);
+      const params = new URLSearchParams({
+        page: String(targetPage),
+        limit: String(CONTACTS_PER_PAGE),
+      });
+      if (targetSearch.trim()) {
+        params.set('search', targetSearch.trim());
+      }
+      if (targetStatus && targetStatus !== 'ALL') {
+        params.set('status', targetStatus);
+      }
+
+      const response = await fetch(`/api/campaigns/${id}?${params.toString()}`);
+      if (!response.ok) return;
       const data = await response.json();
       setCampaignDetails(data);
+
+      if (data?.contactsPagination?.page && data.contactsPagination.page !== targetPage) {
+        setContactPage(data.contactsPagination.page);
+      }
     } catch (err) {
       console.error('Failed to fetch campaign details', err);
     } finally {
       setIsLoadingDetails(false);
+      setIsLoadingContactsPage(false);
     }
   };
 
@@ -374,30 +413,67 @@ export const Campaigns: React.FC = () => {
     }
   };
 
+  // Debounce contact search before hitting backend
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedContactSearch((prev) => {
+        if (prev !== contactSearch) {
+          setContactPage(1);
+        }
+        return contactSearch;
+      });
+    }, 250);
+    return () => clearTimeout(handler);
+  }, [contactSearch]);
+
+  // Fetch selected campaign page (50 contacts per request) when campaign, page, or filters change
   useEffect(() => {
     if (selectedCampId) {
-      fetchCampaignDetails(selectedCampId);
+      fetchCampaignDetails(selectedCampId, {
+        page: contactPage,
+        search: debouncedContactSearch,
+        status: contactStatusFilter,
+        showPageLoader: Boolean(campaignDetails && campaignDetails.id === selectedCampId),
+      });
       fetchActivityLogs();
-      
-      const hasActiveProcess = 
-        campaignDetails?.status === 'SENDING' || 
-        campaignDetails?.status === 'GENERATING' ||
-        campaignDetails?.contacts?.some(c => c.status === 'GENERATING') ||
-        isGeneratingEmails;
-
-      const intervalMs = hasActiveProcess ? 3000 : 8000;
-
-      const timer = setInterval(() => {
-        fetchCampaignDetails(selectedCampId);
-        fetchCampaigns(campaignSearch);
-        fetchActivityLogs();
-      }, intervalMs);
-
-      return () => clearInterval(timer);
     } else {
       setCampaignDetails(null);
     }
-  }, [selectedCampId, campaignDetails?.status, campaignDetails?.contacts?.filter(c => c.status === 'GENERATING').length, isGeneratingEmails, campaignSearch]);
+  }, [selectedCampId, contactPage, debouncedContactSearch, contactStatusFilter]);
+
+  // Background polling to keep current page & campaign metrics fresh
+  useEffect(() => {
+    if (!selectedCampId) return;
+
+    const hasActiveProcess =
+      campaignDetails?.status === 'SENDING' ||
+      campaignDetails?.status === 'GENERATING' ||
+      (campaignDetails?.metrics?.generating || 0) > 0 ||
+      isGeneratingEmails;
+
+    const intervalMs = hasActiveProcess ? 3000 : 8000;
+
+    const timer = setInterval(() => {
+      fetchCampaignDetails(selectedCampId, {
+        page: contactPage,
+        search: debouncedContactSearch,
+        status: contactStatusFilter,
+      });
+      fetchCampaigns(campaignSearch);
+      fetchActivityLogs();
+    }, intervalMs);
+
+    return () => clearInterval(timer);
+  }, [
+    selectedCampId,
+    contactPage,
+    debouncedContactSearch,
+    contactStatusFilter,
+    campaignDetails?.status,
+    campaignDetails?.metrics?.generating,
+    isGeneratingEmails,
+    campaignSearch,
+  ]);
 
   const filteredCampaigns = useMemo(() => {
     return campaigns.filter((camp) => {
@@ -406,56 +482,19 @@ export const Campaigns: React.FC = () => {
     });
   }, [campaigns, campaignListFilter]);
 
-  const filteredContacts = useMemo(() => {
-    return (campaignDetails?.contacts || []).filter((contact) => {
-      const query = contactSearch.trim().toLowerCase();
-      const matchesSearch = !query ||
-        contact.email.toLowerCase().includes(query) ||
-        (contact.firstName && contact.firstName.toLowerCase().includes(query)) ||
-        (contact.lastName && contact.lastName.toLowerCase().includes(query)) ||
-        (`${contact.firstName || ''} ${contact.lastName || ''}`.toLowerCase().includes(query)) ||
-        (contact.company && contact.company.toLowerCase().includes(query)) ||
-        (contact.role && contact.role.toLowerCase().includes(query)) ||
-        (contact.title && contact.title.toLowerCase().includes(query));
-
-      const matchesStatus = contactStatusFilter === 'ALL' || contact.status === contactStatusFilter;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [campaignDetails?.contacts, contactSearch, contactStatusFilter]);
-
-  useEffect(() => {
-    setVisibleContactsCount(50);
-  }, [selectedCampId, contactSearch, contactStatusFilter]);
-
-  useEffect(() => {
-    if (!selectedCampId) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setVisibleContactsCount((prev) => prev + 50);
-        }
-      },
-      { threshold: 0.1, rootMargin: '200px' }
-    );
-
-    const currentSentinel = loadMoreSentinelRef.current;
-    if (currentSentinel) {
-      observer.observe(currentSentinel);
-    }
-
-    return () => {
-      if (currentSentinel) {
-        observer.unobserve(currentSentinel);
-      }
-    };
-  }, [selectedCampId, filteredContacts.length, visibleContactsCount]);
+  const handleContactPageChange = (nextPage: number) => {
+    if (!campaignDetails?.contactsPagination) return;
+    const totalPages = campaignDetails.contactsPagination.totalPages || 1;
+    const clamped = Math.max(1, Math.min(nextPage, totalPages));
+    if (clamped === contactPage) return;
+    setContactPage(clamped);
+    contactsTableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   useEffect(() => {
     if (isGeneratingEmails && campaignDetails) {
-      const pendingCount = campaignDetails.contacts?.filter(c => c.status === 'PENDING').length || 0;
-      const generatingCount = campaignDetails.contacts?.filter(c => c.status === 'GENERATING').length || 0;
+      const pendingCount = campaignDetails.metrics?.pending ?? (campaignDetails.contacts?.filter(c => c.status === 'PENDING').length || 0);
+      const generatingCount = campaignDetails.metrics?.generating ?? (campaignDetails.contacts?.filter(c => c.status === 'GENERATING').length || 0);
       if (pendingCount === 0 && generatingCount === 0) {
         setIsGeneratingEmails(false);
       }
@@ -835,7 +874,9 @@ export const Campaigns: React.FC = () => {
 
   const handleDeleteFailedContacts = async () => {
     if (!selectedCampId) return;
-    const failedCount = campaignDetails?.contacts?.filter(c => c.status === 'FAILED' || c.status === 'SKIPPED').length || 0;
+    const failedCount = campaignDetails?.metrics
+      ? (campaignDetails.metrics.failed + campaignDetails.metrics.skipped)
+      : (campaignDetails?.contacts?.filter(c => c.status === 'FAILED' || c.status === 'SKIPPED').length || 0);
     if (failedCount === 0) {
       alert('No failed or skipped contacts to delete.');
       return;
@@ -847,7 +888,13 @@ export const Campaigns: React.FC = () => {
 
     setCampaignDetails(prev => prev ? {
       ...prev,
-      contacts: prev.contacts?.filter(c => c.status !== 'FAILED' && c.status !== 'SKIPPED')
+      contacts: prev.contacts?.filter(c => c.status !== 'FAILED' && c.status !== 'SKIPPED'),
+      metrics: prev.metrics ? {
+        ...prev.metrics,
+        total: Math.max(0, prev.metrics.total - failedCount),
+        failed: 0,
+        skipped: 0,
+      } : undefined,
     } : null);
     setCampaigns(prev => prev.map(c => c.id === selectedCampId ? {
       ...c,
@@ -881,27 +928,33 @@ export const Campaigns: React.FC = () => {
     return lower.endsWith('@gmail.com') || lower.endsWith('@googlemail.com');
   };
 
-  const handleOpenGmailModal = () => {
-    if (!campaignDetails) return;
-    const gmailContacts = (campaignDetails.contacts || []).filter(
-      c => isGmailEmail(c.email) && c.status !== 'SENT'
-    );
-    if (gmailContacts.length === 0) {
-      alert('No un-sent @gmail.com contacts found in this campaign.');
-      return;
-    }
-    setSelectedGmailIds(gmailContacts.map(c => c.id));
+  const handleOpenGmailModal = async () => {
+    if (!selectedCampId || !campaignDetails) return;
     setGmailSearchTerm('');
     setCopiedGmailList(false);
-    setShowGmailModal(true);
+    setIsLoadingGmailModal(true);
+
+    try {
+      const res = await fetch(`/api/campaigns/${selectedCampId}/gmail-contacts`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load @gmail.com contacts');
+      const gmailContacts: Contact[] = Array.isArray(data.contacts) ? data.contacts : [];
+      if (gmailContacts.length === 0) {
+        alert('No un-sent @gmail.com contacts found in this campaign.');
+        return;
+      }
+      setGmailModalContacts(gmailContacts);
+      setSelectedGmailIds(gmailContacts.map(c => c.id));
+      setShowGmailModal(true);
+    } catch (err: any) {
+      alert(err.message || 'Failed to load @gmail.com contacts');
+    } finally {
+      setIsLoadingGmailModal(false);
+    }
   };
 
   const handleCopyGmailEmails = async () => {
-    if (!campaignDetails) return;
-    const gmailContacts = (campaignDetails.contacts || []).filter(
-      c => isGmailEmail(c.email) && c.status !== 'SENT'
-    );
-    const emails = gmailContacts.map(c => c.email).filter(Boolean);
+    const emails = gmailModalContacts.map(c => c.email).filter(Boolean);
     if (emails.length === 0) return;
 
     try {
@@ -917,7 +970,7 @@ export const Campaigns: React.FC = () => {
     if (!selectedCampId || !campaignDetails || selectedGmailIds.length === 0) return;
 
     const idsToRemove = new Set(selectedGmailIds);
-    const toRemoveContacts = (campaignDetails.contacts || []).filter(c => idsToRemove.has(c.id));
+    const toRemoveContacts = gmailModalContacts.filter(c => idsToRemove.has(c.id));
     const totalToRemove = toRemoveContacts.length;
     const readyToRemove = toRemoveContacts.filter(c => c.status === 'READY_TO_SEND').length;
     const pendingToRemove = toRemoveContacts.filter(c => c.status === 'PENDING').length;
@@ -928,7 +981,14 @@ export const Campaigns: React.FC = () => {
 
     setCampaignDetails(prev => prev ? {
       ...prev,
-      contacts: prev.contacts?.filter(c => !idsToRemove.has(c.id))
+      contacts: prev.contacts?.filter(c => !idsToRemove.has(c.id)),
+      metrics: prev.metrics ? {
+        ...prev.metrics,
+        total: Math.max(0, prev.metrics.total - totalToRemove),
+        ready: Math.max(0, prev.metrics.ready - readyToRemove),
+        pending: Math.max(0, prev.metrics.pending - pendingToRemove),
+        gmailCount: Math.max(0, (prev.metrics.gmailCount || 0) - totalToRemove),
+      } : undefined,
     } : null);
 
     setCampaigns(prev => prev.map(c => c.id === selectedCampId ? {
@@ -952,6 +1012,7 @@ export const Campaigns: React.FC = () => {
 
       alert(data.message || `Successfully removed ${totalToRemove} @gmail.com contact(s).`);
       setShowGmailModal(false);
+      setGmailModalContacts([]);
       fetchCampaignDetails(selectedCampId);
       fetchCampaigns();
     } catch (err: any) {
@@ -1361,6 +1422,10 @@ export const Campaigns: React.FC = () => {
                     radius="outer"
                     interactive
                     onClick={() => {
+                      setContactPage(1);
+                      setContactSearch('');
+                      setDebouncedContactSearch('');
+                      setContactStatusFilter('ALL');
                       setSelectedCampId(camp.id);
                       setDetailTab('contacts');
                     }}
@@ -1434,6 +1499,9 @@ export const Campaigns: React.FC = () => {
                                 type="button"
                                 onClick={() => {
                                   setContactSearch(mc.email);
+                                  setDebouncedContactSearch(mc.email);
+                                  setContactStatusFilter('ALL');
+                                  setContactPage(1);
                                   setSelectedCampId(camp.id);
                                   setDetailTab('contacts');
                                 }}
@@ -1669,7 +1737,9 @@ export const Campaigns: React.FC = () => {
                     <button 
                       onClick={() => {
                         setSelectedCampId(null);
+                        setContactPage(1);
                         setContactSearch('');
+                        setDebouncedContactSearch('');
                         setContactStatusFilter('ALL');
                       }}
                       className="p-2.5 bg-white/90 hover:bg-white text-[#2A1A0F] border border-[rgba(42,26,15,0.12)] hover:border-[#FF6B1A] rounded-[14px] transition-all flex-shrink-0 cursor-pointer shadow-xs active:scale-[0.97]"
@@ -1722,7 +1792,12 @@ export const Campaigns: React.FC = () => {
                     {/* Skip Queue Button for next email */}
                     <button
                       onClick={handleSkipQueue}
-                      disabled={isSkippingQueue || (campaignDetails.contacts?.filter(c => c.status === 'READY_TO_SEND' || c.status === 'FAILED').length || 0) === 0}
+                      disabled={
+                        isSkippingQueue ||
+                        ((campaignDetails.metrics
+                          ? campaignDetails.metrics.ready + campaignDetails.metrics.failed
+                          : (campaignDetails.contacts?.filter(c => c.status === 'READY_TO_SEND' || c.status === 'FAILED').length || 0)) === 0)
+                      }
                       className="flex items-center gap-1.5 px-3.5 py-2.5 bg-[#7C3AED]/10 hover:bg-[#7C3AED]/20 border border-[#7C3AED]/30 text-[#7C3AED] font-bold rounded-[14px] text-xs transition-all cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
                       title="Skip queue delay for the next email only (single use). Normal delays resume for following emails."
                     >
@@ -1765,7 +1840,11 @@ export const Campaigns: React.FC = () => {
                               type="button"
                               onClick={() => {
                                 setActionsMenuOpen(false);
-                                openShareModal({ id: campaignDetails.id, name: campaignDetails.name, contactsCount: campaignDetails.contacts?.length || 0 });
+                                openShareModal({
+                                  id: campaignDetails.id,
+                                  name: campaignDetails.name,
+                                  contactsCount: campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0),
+                                });
                               }}
                               className="w-full px-3.5 py-2 text-left hover:bg-stone-50 flex items-center gap-2 font-medium text-[#7C3AED]"
                             >
@@ -1825,22 +1904,22 @@ export const Campaigns: React.FC = () => {
                     <h3 className="text-xs font-bold text-[#2A1A0F] uppercase tracking-wider">Folder Pipeline Funnel</h3>
                   </div>
                   <span className="text-[11px] font-mono text-[#735E50]">
-                    Total Emails Delivered: {campaignDetails.contacts?.filter(c => c.status === 'SENT').length || 0} / {campaignDetails.contacts?.length || 0} Delivered
+                    Total Emails Delivered: {campaignDetails.metrics?.sent ?? (campaignDetails.contacts?.filter(c => c.status === 'SENT').length || 0)} / {campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0)} Delivered
                   </span>
                 </div>
 
                 <PipelineFunnel
-                  contactsCount={campaignDetails.contacts?.length || 0}
-                  draftsCount={campaignDetails.contacts?.filter(c => c.emailSubject || c.status === 'READY_TO_SEND' || c.status === 'SENT').length || 0}
-                  reviewCount={campaignDetails.contacts?.filter(c => c.status === 'READY_TO_SEND').length || 0}
-                  sentCount={campaignDetails.contacts?.filter(c => c.status === 'SENT').length || 0}
+                  contactsCount={campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0)}
+                  draftsCount={campaignDetails.metrics?.drafts ?? (campaignDetails.contacts?.filter(c => c.emailSubject || c.status === 'READY_TO_SEND' || c.status === 'SENT').length || 0)}
+                  reviewCount={campaignDetails.metrics?.ready ?? (campaignDetails.contacts?.filter(c => c.status === 'READY_TO_SEND').length || 0)}
+                  sentCount={campaignDetails.metrics?.sent ?? (campaignDetails.contacts?.filter(c => c.status === 'SENT').length || 0)}
                 />
               </Glass>
 
               {/* Workspace Navigation Tabs (Ground-up Structure) */}
               <div className="flex items-center gap-2 border-b border-[rgba(42,26,15,0.1)] pb-2 overflow-x-auto campaign-reveal">
                 {[
-                  { id: 'contacts', label: 'Recruiter Emails Table', icon: <Users className="w-4 h-4" weight="duotone" />, count: campaignDetails.contacts?.length || 0 },
+                  { id: 'contacts', label: 'Recruiter Emails Table', icon: <Users className="w-4 h-4" weight="duotone" />, count: campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0) },
                   { id: 'import', label: 'Add & Import Emails', icon: <Plus className="w-4 h-4" weight="bold" /> },
                   { id: 'template', label: 'Email Template & Rules', icon: <GearSix className="w-4 h-4" weight="duotone" /> },
                   { id: 'exclusions', label: 'Excluded Contacts', icon: <Prohibit className="w-4 h-4" weight="bold" />, count: (editExcludedEmails ? editExcludedEmails.split(',').filter(x => x.trim().length > 0).length : 0) },
@@ -1875,6 +1954,7 @@ export const Campaigns: React.FC = () => {
               {/* TAB 1: CONTACTS & EMAILS DATATABLE */}
               {/* ========================================================= */}
               {detailTab === 'contacts' && (
+                <div ref={contactsTableRef}>
                 <Glass variant="surface" radius="outer" className="overflow-hidden shadow-sm space-y-0 campaign-reveal">
                   {/* Table Control Bar */}
                   <div className="p-5 border-b border-[rgba(42,26,15,0.08)] bg-white/40 space-y-3.5">
@@ -1888,15 +1968,20 @@ export const Campaigns: React.FC = () => {
 
                       <div className="flex items-center gap-2">
                         {(() => {
-                          const gmailCount = (campaignDetails.contacts || []).filter(c => isGmailEmail(c.email) && c.status !== 'SENT').length;
+                          const gmailCount = campaignDetails.metrics?.gmailCount ?? (campaignDetails.contacts || []).filter(c => isGmailEmail(c.email) && c.status !== 'SENT').length;
                           if (gmailCount === 0) return null;
                           return (
                             <button
                               type="button"
                               onClick={handleOpenGmailModal}
-                              className="px-3 py-1.5 rounded-[10px] bg-[#E63946]/10 hover:bg-[#E63946]/20 text-[#E63946] border border-[#E63946]/25 text-[10.5px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                              disabled={isLoadingGmailModal}
+                              className="px-3 py-1.5 rounded-[10px] bg-[#E63946]/10 hover:bg-[#E63946]/20 text-[#E63946] border border-[#E63946]/25 text-[10.5px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
                             >
-                              <UserMinus className="w-3.5 h-3.5" weight="bold" />
+                              {isLoadingGmailModal ? (
+                                <CircleNotch className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <UserMinus className="w-3.5 h-3.5" weight="bold" />
+                              )}
                               <span>Remove {gmailCount} @gmail</span>
                             </button>
                           );
@@ -1927,7 +2012,11 @@ export const Campaigns: React.FC = () => {
                         {contactSearch && (
                           <button
                             type="button"
-                            onClick={() => setContactSearch('')}
+                            onClick={() => {
+                              setContactSearch('');
+                              setDebouncedContactSearch('');
+                              setContactPage(1);
+                            }}
                             className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#735E50] hover:text-[#2A1A0F] rounded-full cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" weight="bold" />
@@ -1938,16 +2027,19 @@ export const Campaigns: React.FC = () => {
                       <div className="flex items-center gap-2 shrink-0">
                         <select
                           value={contactStatusFilter}
-                          onChange={(e) => setContactStatusFilter(e.target.value)}
+                          onChange={(e) => {
+                            setContactStatusFilter(e.target.value);
+                            setContactPage(1);
+                          }}
                           className="rounded-[12px] border border-[rgba(42,26,15,0.12)] bg-white/90 px-3 py-2 text-xs font-semibold text-[#2A1A0F] focus:outline-none focus:border-[#FF6B1A] transition-all shadow-2xs cursor-pointer"
                         >
-                          <option value="ALL">All Statuses ({campaignDetails.contacts?.length || 0})</option>
-                          <option value="READY_TO_SEND">Ready to Send ({campaignDetails.contacts?.filter(c => c.status === 'READY_TO_SEND').length || 0})</option>
-                          <option value="PENDING">Pending AI ({campaignDetails.contacts?.filter(c => c.status === 'PENDING').length || 0})</option>
-                          <option value="GENERATING">Generating ({campaignDetails.contacts?.filter(c => c.status === 'GENERATING').length || 0})</option>
-                          <option value="SENT">Sent ({campaignDetails.contacts?.filter(c => c.status === 'SENT').length || 0})</option>
-                          <option value="FAILED">Failed ({campaignDetails.contacts?.filter(c => c.status === 'FAILED').length || 0})</option>
-                          <option value="SKIPPED">Skipped ({campaignDetails.contacts?.filter(c => c.status === 'SKIPPED').length || 0})</option>
+                          <option value="ALL">All Statuses ({campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0)})</option>
+                          <option value="READY_TO_SEND">Ready to Send ({campaignDetails.metrics?.ready ?? (campaignDetails.contacts?.filter(c => c.status === 'READY_TO_SEND').length || 0)})</option>
+                          <option value="PENDING">Pending AI ({campaignDetails.metrics?.pending ?? (campaignDetails.contacts?.filter(c => c.status === 'PENDING').length || 0)})</option>
+                          <option value="GENERATING">Generating ({campaignDetails.metrics?.generating ?? (campaignDetails.contacts?.filter(c => c.status === 'GENERATING').length || 0)})</option>
+                          <option value="SENT">Sent ({campaignDetails.metrics?.sent ?? (campaignDetails.contacts?.filter(c => c.status === 'SENT').length || 0)})</option>
+                          <option value="FAILED">Failed ({campaignDetails.metrics?.failed ?? (campaignDetails.contacts?.filter(c => c.status === 'FAILED').length || 0)})</option>
+                          <option value="SKIPPED">Skipped ({campaignDetails.metrics?.skipped ?? (campaignDetails.contacts?.filter(c => c.status === 'SKIPPED').length || 0)})</option>
                         </select>
 
                         {(contactSearch.trim() || contactStatusFilter !== 'ALL') && (
@@ -1955,7 +2047,9 @@ export const Campaigns: React.FC = () => {
                             type="button"
                             onClick={() => {
                               setContactSearch('');
+                              setDebouncedContactSearch('');
                               setContactStatusFilter('ALL');
+                              setContactPage(1);
                             }}
                             className="px-3 py-2 bg-white/80 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[12px] text-[10px] transition-all cursor-pointer shrink-0 shadow-2xs"
                           >
@@ -1967,7 +2061,7 @@ export const Campaigns: React.FC = () => {
                   </div>
 
                   {/* Datatable Body */}
-                  <div className="overflow-x-auto">
+                  <div className={`overflow-x-auto transition-opacity duration-150 ${isLoadingContactsPage ? 'opacity-60 pointer-events-none' : ''}`}>
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className="border-b border-[rgba(42,26,15,0.08)] bg-white/50 text-[#735E50] uppercase font-bold text-[9.5px] tracking-wider">
@@ -1981,7 +2075,7 @@ export const Campaigns: React.FC = () => {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[rgba(42,26,15,0.05)]">
-                        {(!campaignDetails.contacts || campaignDetails.contacts.length === 0) ? (
+                        {(campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0)) === 0 ? (
                           <tr>
                             <td colSpan={7} className="p-10 text-center text-[#735E50] text-xs space-y-2">
                               <Users className="w-8 h-8 text-[#9C8E84] mx-auto" weight="duotone" />
@@ -1989,7 +2083,7 @@ export const Campaigns: React.FC = () => {
                               <p className="text-[11px]">Click "Add & Import Emails" tab above to upload CSV or paste emails.</p>
                             </td>
                           </tr>
-                        ) : filteredContacts.length === 0 ? (
+                        ) : !campaignDetails.contacts || campaignDetails.contacts.length === 0 ? (
                           <tr>
                             <td colSpan={7} className="p-10 text-center text-[#735E50] text-xs space-y-2">
                               <EnvelopeSimple className="w-8 h-8 text-[#9C8E84] mx-auto" weight="duotone" />
@@ -1998,7 +2092,9 @@ export const Campaigns: React.FC = () => {
                                 type="button"
                                 onClick={() => {
                                   setContactSearch('');
+                                  setDebouncedContactSearch('');
                                   setContactStatusFilter('ALL');
+                                  setContactPage(1);
                                 }}
                                 className="px-3.5 py-1.5 bg-white/80 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[12px] text-[10px] transition-colors cursor-pointer"
                               >
@@ -2007,7 +2103,7 @@ export const Campaigns: React.FC = () => {
                             </td>
                           </tr>
                         ) : (
-                          filteredContacts.slice(0, visibleContactsCount).map((contact) => (
+                          campaignDetails.contacts.map((contact) => (
                             <tr key={contact.id} className="hover:bg-white/60 transition-colors">
                               <td className="p-4">
                                 <div className="font-bold text-[#2A1A0F] text-sm flex items-center gap-1.5">
@@ -2101,35 +2197,47 @@ export const Campaigns: React.FC = () => {
                     </table>
                   </div>
 
-                  {/* Infinite Scroll Sentinel */}
-                  {filteredContacts.length > visibleContactsCount && (
-                    <div 
-                      ref={loadMoreSentinelRef}
-                      className="p-4 bg-white/40 border-t border-[rgba(42,26,15,0.08)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#735E50]"
-                    >
+                  {/* Backend Pagination Controls (50 contacts per page) */}
+                  {campaignDetails.contactsPagination && campaignDetails.contactsPagination.totalFiltered > 0 && (
+                    <div className="p-4 bg-white/40 border-t border-[rgba(42,26,15,0.08)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#735E50]">
                       <span className="text-[11px] font-mono flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#FF6B1A] animate-ping" />
-                        Showing {Math.min(visibleContactsCount, filteredContacts.length)} of {filteredContacts.length} loaded
+                        {isLoadingContactsPage ? (
+                          <CircleNotch className="w-3.5 h-3.5 text-[#FF6B1A] animate-spin" />
+                        ) : (
+                          <span className="w-2 h-2 rounded-full bg-[#FF6B1A]" />
+                        )}
+                        Showing {((campaignDetails.contactsPagination.page - 1) * campaignDetails.contactsPagination.limit) + 1}–{Math.min(campaignDetails.contactsPagination.page * campaignDetails.contactsPagination.limit, campaignDetails.contactsPagination.totalFiltered)} of {campaignDetails.contactsPagination.totalFiltered} emails
                       </span>
+
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => setVisibleContactsCount(prev => prev + 50)}
-                          className="px-4 py-2 bg-white/90 hover:bg-[#FF6B1A] hover:text-white border border-[rgba(42,26,15,0.12)] font-bold rounded-[12px] text-[10.5px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs"
+                          disabled={!campaignDetails.contactsPagination.hasPrevPage || isLoadingContactsPage}
+                          onClick={() => handleContactPageChange(campaignDetails.contactsPagination!.page - 1)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/90 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[12px] text-[10.5px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed"
                         >
-                          Load 50 More (+50)
+                          <CaretLeft className="w-3.5 h-3.5" weight="bold" />
+                          <span>Previous</span>
                         </button>
+
+                        <span className="px-3 py-1.5 rounded-[10px] bg-white/70 border border-[rgba(42,26,15,0.08)] text-[11px] font-mono font-bold text-[#2A1A0F]">
+                          Page {campaignDetails.contactsPagination.page} of {campaignDetails.contactsPagination.totalPages}
+                        </span>
+
                         <button
                           type="button"
-                          onClick={() => setVisibleContactsCount(filteredContacts.length)}
-                          className="px-4 py-2 bg-white/70 hover:bg-white text-[#2A1A0F] font-bold rounded-[12px] text-[10.5px] uppercase tracking-wider transition-all cursor-pointer border border-[rgba(42,26,15,0.08)] shadow-2xs"
+                          disabled={!campaignDetails.contactsPagination.hasNextPage || isLoadingContactsPage}
+                          onClick={() => handleContactPageChange(campaignDetails.contactsPagination!.page + 1)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF6B1A] hover:bg-[#E55A0F] text-white font-bold rounded-[12px] text-[10.5px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs disabled:opacity-40 disabled:bg-white/90 disabled:text-[#735E50] disabled:border disabled:border-[rgba(42,26,15,0.12)] disabled:cursor-not-allowed"
                         >
-                          Load All ({filteredContacts.length})
+                          <span>Next</span>
+                          <CaretRight className="w-3.5 h-3.5" weight="bold" />
                         </button>
                       </div>
                     </div>
                   )}
                 </Glass>
+                </div>
               )}
 
               {/* ========================================================= */}
@@ -2854,9 +2962,7 @@ export const Campaigns: React.FC = () => {
 
       {/* Review & Remove @gmail.com Emails Modal */}
       {showGmailModal && campaignDetails && (() => {
-        const allGmailContacts = (campaignDetails.contacts || []).filter(
-          c => isGmailEmail(c.email) && c.status !== 'SENT'
-        );
+        const allGmailContacts = gmailModalContacts;
         const filteredGmailContacts = allGmailContacts.filter(c => {
           if (!gmailSearchTerm.trim()) return true;
           const term = gmailSearchTerm.toLowerCase();

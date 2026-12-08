@@ -53,6 +53,17 @@ export interface CampaignMetrics {
   sent: number;
   failed: number;
   skipped: number;
+  drafts?: number;
+  gmailCount?: number;
+}
+
+export interface ContactsPagination {
+  page: number;
+  limit: number;
+  totalFiltered: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
 }
 
 export interface Campaign {
@@ -69,6 +80,7 @@ export interface Campaign {
   autoRemoveGmailExtension?: boolean;
   excludedEmails?: string;
   contacts?: Contact[];
+  contactsPagination?: ContactsPagination;
   matchingContacts?: Contact[];
   createdAt: string;
   updatedAt: string;

@@ -48,9 +48,18 @@ function customizeHtml(template, { title, description, canonical, robots, ogType
   html = html.replace(/<meta property="twitter:description" content=".*?" \/>/i, `<meta property="twitter:description" content="${description}" />`);
   html = html.replace(/<meta property="twitter:image" content=".*?" \/>/i, `<meta property="twitter:image" content="${OG_IMAGE}" />`);
 
-  // Replace JSON-LD
+  // Replace JSON-LD (always emit an object with top-level @context so parsers like Safari WebKit never read undefined["@context"])
   if (jsonLd) {
-    const jsonLdStr = JSON.stringify(jsonLd, null, 2);
+    const normalizedJsonLd = Array.isArray(jsonLd)
+      ? {
+          '@context': jsonLd.find((node) => node && typeof node['@context'] === 'string')?.['@context'] || 'https://schema.org',
+          '@graph': jsonLd.map(({ '@context': _ctx, ...rest }) => rest),
+        }
+      : {
+          '@context': jsonLd['@context'] || 'https://schema.org',
+          ...jsonLd,
+        };
+    const jsonLdStr = JSON.stringify(normalizedJsonLd, null, 2);
     html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, `<script type="application/ld+json">\n${jsonLdStr}\n    </script>`);
   }
 

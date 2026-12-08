@@ -494,28 +494,129 @@ router.post('/import-shared', async (req: AuthenticatedRequest, res) => {
   }
 });
 
-// Get campaign detail with contacts (with optional contact search filter)
+// Build reusable Prisma where-filter for campaign contacts
+function buildContactWhere(campaignId: number, search: string, status: string) {
+  const where: any = { campaignId };
+
+  if (status && status !== 'ALL') {
+    where.status = status;
+  }
+
+  if (search) {
+    where.OR = [
+      { email: { contains: search, mode: 'insensitive' } },
+      { firstName: { contains: search, mode: 'insensitive' } },
+      { lastName: { contains: search, mode: 'insensitive' } },
+      { company: { contains: search, mode: 'insensitive' } },
+      { role: { contains: search, mode: 'insensitive' } },
+      { title: { contains: search, mode: 'insensitive' } },
+    ];
+  }
+
+  return where;
+}
+
+// Compute full campaign-wide contact metrics without loading all contact rows
+async function getCampaignContactMetrics(campaignId: number) {
+  const [statusGroups, drafts, gmailCount] = await Promise.all([
+    prisma.contact.groupBy({
+      by: ['status'],
+      where: { campaignId },
+      _count: { _all: true },
+    }),
+    prisma.contact.count({
+      where: {
+        campaignId,
+        OR: [
+          { emailSubject: { not: null } },
+          { status: { in: ['READY_TO_SEND', 'SENT'] } },
+        ],
+      },
+    }),
+    prisma.contact.count({
+      where: {
+        campaignId,
+        status: { not: 'SENT' },
+        OR: [
+          { email: { endsWith: '@gmail.com', mode: 'insensitive' } },
+          { email: { endsWith: '@googlemail.com', mode: 'insensitive' } },
+        ],
+      },
+    }),
+  ]);
+
+  const metrics = {
+    total: 0,
+    pending: 0,
+    generating: 0,
+    ready: 0,
+    sent: 0,
+    failed: 0,
+    skipped: 0,
+    drafts,
+    gmailCount,
+  };
+
+  for (const group of statusGroups) {
+    const count = group._count._all;
+    metrics.total += count;
+    switch (group.status) {
+      case 'PENDING': metrics.pending += count; break;
+      case 'GENERATING': metrics.generating += count; break;
+      case 'READY_TO_SEND': metrics.ready += count; break;
+      case 'SENT': metrics.sent += count; break;
+      case 'FAILED': metrics.failed += count; break;
+      case 'SKIPPED': metrics.skipped += count; break;
+    }
+  }
+
+  return metrics;
+}
+
+// Fetch a single 50-item (default) page of contacts and pagination metadata for a campaign
+async function getPaginatedCampaignContacts(campaignId: number, query: Record<string, any>) {
+  const search = (query.search as string || '').trim();
+  const status = (query.status as string || 'ALL').trim().toUpperCase();
+  const rawPage = Number(query.page);
+  const rawLimit = Number(query.limit);
+  const requestedPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(Math.floor(rawLimit), 200) : 50;
+
+  const contactWhere = buildContactWhere(campaignId, search, status);
+  const totalFiltered = await prisma.contact.count({ where: contactWhere });
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / limit));
+  const safePage = Math.min(requestedPage, totalPages);
+
+  const contacts = await prisma.contact.findMany({
+    where: contactWhere,
+    orderBy: { id: 'asc' },
+    skip: (safePage - 1) * limit,
+    take: limit,
+  });
+
+  return {
+    contacts,
+    pagination: {
+      page: safePage,
+      limit,
+      totalFiltered,
+      totalPages,
+      hasNextPage: safePage < totalPages,
+      hasPrevPage: safePage > 1,
+    },
+  };
+}
+
+// Get campaign detail with paginated contacts (defaults to 50 per page)
 router.get('/:id', async (req: AuthenticatedRequest, res) => {
   try {
     const id = Number(req.params.id);
     const userId = req.user!.id;
-    const search = (req.query.search as string || '').trim();
 
     const campaign = await prisma.campaign.findFirst({
       where: { id, userId },
       include: {
         resume: true,
-        contacts: {
-          where: search ? {
-            OR: [
-              { email: { contains: search, mode: 'insensitive' } },
-              { firstName: { contains: search, mode: 'insensitive' } },
-              { lastName: { contains: search, mode: 'insensitive' } },
-              { company: { contains: search, mode: 'insensitive' } },
-            ],
-          } : undefined,
-          orderBy: { id: 'asc' },
-        },
       },
     });
 
@@ -523,9 +624,74 @@ router.get('/:id', async (req: AuthenticatedRequest, res) => {
       return res.status(404).json({ error: 'Campaign not found' });
     }
 
-    res.json(campaign);
+    const [{ contacts, pagination }, metrics] = await Promise.all([
+      getPaginatedCampaignContacts(id, req.query),
+      getCampaignContactMetrics(id),
+    ]);
+
+    res.json({
+      ...campaign,
+      contacts,
+      contactsPagination: pagination,
+      metrics,
+    });
   } catch (error: any) {
     res.status(500).json({ error: error.message || 'Failed to fetch campaign' });
+  }
+});
+
+// Get paginated contacts for a campaign (50 per page by default)
+router.get('/:id/contacts', async (req: AuthenticatedRequest, res) => {
+  try {
+    const id = Number(req.params.id);
+    const userId = req.user!.id;
+
+    const campaign = await prisma.campaign.findFirst({
+      where: { id, userId },
+      select: { id: true },
+    });
+
+    if (!campaign) {
+      return res.status(404).json({ error: 'Campaign not found' });
+    }
+
+    const result = await getPaginatedCampaignContacts(id, req.query);
+    res.json(result);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to fetch campaign contacts' });
+  }
+});
+
+// Get all un-sent @gmail.com / @googlemail.com contacts in a campaign for review modal
+router.get('/:id/gmail-contacts', async (req: AuthenticatedRequest, res) => {
+  try {
+    const id = Number(req.params.id);
+    const userId = req.user!.id;
+
+    const campaign = await prisma.campaign.findFirst({
+      where: { id, userId },
+      select: { id: true },
+    });
+
+    if (!campaign) {
+      return res.status(404).json({ error: 'Campaign not found or unauthorized' });
+    }
+
+    const contacts = await prisma.contact.findMany({
+      where: {
+        campaignId: id,
+        status: { not: 'SENT' },
+        OR: [
+          { email: { endsWith: '@gmail.com', mode: 'insensitive' } },
+          { email: { endsWith: '@googlemail.com', mode: 'insensitive' } },
+        ],
+      },
+      orderBy: { id: 'asc' },
+    });
+
+    res.json({ contacts, total: contacts.length });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to fetch @gmail.com contacts' });
   }
 });
 

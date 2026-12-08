@@ -75,17 +75,26 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     setMetaTag('meta[property="twitter:description"]', 'content', description);
     setMetaTag('meta[property="twitter:image"]', 'content', ogImage);
 
-    // 6. JSON-LD Structured Data
+    // 6. JSON-LD Structured Data (normalize arrays to @graph so root always defines @context)
     const existingJsonLd = document.getElementById('dynamic-jsonld');
     if (existingJsonLd) {
       existingJsonLd.remove();
     }
 
-    if (jsonLd) {
+    if (jsonLd && (!Array.isArray(jsonLd) || jsonLd.length > 0)) {
+      const normalizedJsonLd = Array.isArray(jsonLd)
+        ? {
+            '@context': jsonLd.find((node) => node && typeof node['@context'] === 'string')?.['@context'] || 'https://schema.org',
+            '@graph': jsonLd.map(({ '@context': _ctx, ...rest }) => rest),
+          }
+        : {
+            '@context': jsonLd['@context'] || 'https://schema.org',
+            ...jsonLd,
+          };
       const script = document.createElement('script');
       script.id = 'dynamic-jsonld';
       script.type = 'application/ld+json';
-      script.textContent = JSON.stringify(jsonLd);
+      script.textContent = JSON.stringify(normalizedJsonLd);
       document.head.appendChild(script);
     }
 
