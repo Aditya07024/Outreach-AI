@@ -267,9 +267,9 @@ export const ImportWizard: React.FC<ImportWizardProps> = ({ campaignId, onImport
   };
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    { id: 'csv', label: 'CSV File Upload', icon: <FileCsv className="w-4 h-4" weight="duotone" /> },
     { id: 'paste', label: 'Paste Email List', icon: <ClipboardText className="w-4 h-4" weight="duotone" /> },
-    { id: 'manual', label: 'Manual Entry', icon: <UserPlus className="w-4 h-4" weight="duotone" /> },
+    { id: 'csv', label: 'CSV File Upload', icon: <FileCsv className="w-4 h-4" weight="duotone" /> },
+    // { id: 'manual', label: 'Manual Entry', icon: <UserPlus className="w-4 h-4" weight="duotone" /> },
     { id: 'shared', label: 'Shared Link / Code', icon: <ShareNetwork className="w-4 h-4 text-[#7C3AED]" weight="duotone" /> },
   ];
 

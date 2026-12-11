@@ -1823,10 +1823,10 @@ export const Campaigns: React.FC = () => {
               {/* Workspace Navigation Tabs (Ground-up Structure) */}
               <div className="flex items-center gap-2 border-b border-[rgba(42,26,15,0.1)] pb-2 overflow-x-auto campaign-reveal">
                 {[
-                  { id: 'contacts', label: 'Recruiter Emails Table', icon: <Users className="w-4 h-4" weight="duotone" />, count: campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0) },
                   { id: 'import', label: 'Add & Import Emails', icon: <Plus className="w-4 h-4" weight="bold" /> },
                   { id: 'template', label: 'Email Template & Rules', icon: <GearSix className="w-4 h-4" weight="duotone" /> },
                   { id: 'exclusions', label: 'Excluded Contacts', icon: <Prohibit className="w-4 h-4" weight="bold" />, count: (editExcludedEmails ? editExcludedEmails.split(',').filter(x => x.trim().length > 0).length : 0) },
+                  { id: 'contacts', label: 'Recruiter Emails Table', icon: <Users className="w-4 h-4" weight="duotone" />, count: campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0) },
                   // { id: 'logs', label: 'Live Dispatch Console', icon: <Terminal className="w-4 h-4" weight="duotone" />, count: activityLogs.length },
                 ].map((tab) => {
                   const isActive = detailTab === tab.id;
