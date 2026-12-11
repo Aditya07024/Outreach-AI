@@ -1227,11 +1227,8 @@ export const Campaigns: React.FC = () => {
                   <Glass variant="nested" radius="control" className="p-3.5 flex items-center justify-between">
                     <div>
                       <div className="text-xs font-bold text-[#2A1A0F] flex items-center gap-1.5">
-                        <Lightning className="w-4 h-4 text-[#FF6B1A]" weight="fill" />
-                        Auto-Send Extension Emails
-                      </div>
-                      <div className="text-[10.5px] text-[#735E50] mt-0.5">
-                        Automatically generate email & dispatch via Gmail when emails are added via extension.
+                        {/* <Lightning className="w-4 h-4 text-[#FF6B1A]" weight="fill" /> */}
+                        Auto Send Emails Which are Added from extension
                       </div>
                     </div>
                     <button
@@ -1284,7 +1281,7 @@ export const Campaigns: React.FC = () => {
                   <Glass variant="nested" radius="control" className="p-3.5 flex items-center justify-between">
                     <div>
                       <div className="text-xs font-bold text-[#2A1A0F] flex items-center gap-1.5">
-                        <EnvelopeSimple className="w-4 h-4 text-[#E63946]" weight="duotone" />
+                        {/* <EnvelopeSimple className="w-4 h-4 text-[#E63946]" weight="duotone" /> */}
                         Auto-Remove @gmail Emails
                       </div>
                       <div className="text-[10.5px] text-[#735E50] mt-0.5">
@@ -2219,7 +2216,7 @@ export const Campaigns: React.FC = () => {
                   <div className="flex justify-between items-center pb-3 border-b border-[rgba(42,26,15,0.08)]">
                     <div>
                       <h3 className="text-base font-extrabold text-[#2A1A0F]">Folder Configuration & AI Prompts</h3>
-                      <p className="text-[11px] text-[#735E50] mt-0.5">Customize candidate variables, attached resume, auto-send toggles, and outreach templates.</p>
+                      {/* <p className="text-[11px] text-[#735E50] mt-0.5">Customize candidate variables, attached resume, auto-send toggles, and outreach templates.</p> */}
                     </div>
                   </div>
 
@@ -2304,7 +2301,7 @@ export const Campaigns: React.FC = () => {
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] text-[#2A1A0F] font-bold uppercase tracking-wider flex items-center gap-1.5">
                           <Sparkle className="w-4 h-4 text-[#FF6B1A]" weight="fill" />
-                          Outreach Template Engine
+                          Mail Content
                         </span>
                         <div className="flex items-center gap-1 text-[9.5px] text-[#735E50] font-mono">
                           <span>Allowed:</span>
@@ -2316,7 +2313,7 @@ export const Campaigns: React.FC = () => {
                       </div>
 
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-[10px] text-[#735E50] font-bold uppercase tracking-wider">Subject Line Template</label>
+                        <label className="text-[10px] text-[#735E50] font-bold uppercase tracking-wider">Subject Template</label>
                         <input
                           type="text"
                           value={editTemplateSubject}
@@ -2327,7 +2324,7 @@ export const Campaigns: React.FC = () => {
                       </div>
 
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-[10px] text-[#735E50] font-bold uppercase tracking-wider">Email Pitch Body</label>
+                        <label className="text-[10px] text-[#735E50] font-bold uppercase tracking-wider">Body Template</label>
                         <textarea
                           placeholder="Hi {firstName}, ..."
                           value={editTemplateBody}
