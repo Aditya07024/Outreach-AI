@@ -12,10 +12,9 @@ import { Router } from 'express';
 import prisma from '../utils/prisma';
 import { logger } from '../utils/logger';
 import { AuthenticatedRequest } from '../middleware/auth';
-import { AIService } from '../services/ai.service';
 import { GmailService } from '../services/gmail.service';
 import { SendingEngine } from '../services/sending.engine';
-import { replacePlaceholders } from '../utils/template';
+import { generateEmailDraft } from '../utils/template';
 import { isEmailExcluded } from '../utils/exclusion';
 
 const router = Router();
@@ -95,19 +94,27 @@ router.post('/sync', async (req: AuthenticatedRequest, res) => {
       const duplicateStatus = otherCampaignContact ? 'PREVIOUS_CAMPAIGN' : null;
 
       try {
+        const contactPayload = {
+          email,
+          firstName: contact.firstName || null,
+          lastName: contact.lastName || null,
+          company: contact.company || companyName || null,
+          role: contact.classification || contact.role || null,
+          title: contact.classification || null,
+        };
+        const draft = generateEmailDraft(campaign, contactPayload, userSettings);
+
         const created = await prisma.contact.create({
           data: {
             campaignId: Number(campaignId),
-            email,
-            firstName: contact.firstName || null,
-            lastName: contact.lastName || null,
-            company: contact.company || companyName || null,
-            role: contact.classification || contact.role || null,
-            title: contact.classification || null,
+            ...contactPayload,
             linkedin: null,
             country: null,
             isTechnical: false,
             duplicateStatus,
+            emailSubject: draft.subject,
+            emailBody: draft.body,
+            status: 'READY_TO_SEND',
           }
         });
         insertedContacts.push(created);
@@ -125,82 +132,13 @@ router.post('/sync', async (req: AuthenticatedRequest, res) => {
 
     await logger.info(
       'EXTENSION_SYNC',
-      `Extension sync from ${sourceUrl || 'unknown'}: ${importedCount} contacts added, ${duplicateCount} duplicates, ${skippedGmailCount} @gmail.com skipped, ${skippedExcludedCount} excluded domain/emails skipped, ${errorCount} errors. Company: ${companyName || 'unknown'}`
+      `Extension sync from ${sourceUrl || 'unknown'}: ${importedCount} contacts added & emails auto-generated, ${duplicateCount} duplicates, ${skippedGmailCount} @gmail.com skipped, ${skippedExcludedCount} excluded domain/emails skipped, ${errorCount} errors. Company: ${companyName || 'unknown'}`
     );
 
-    // Auto-generate & queue routine if autoSendExtension is enabled on this campaign
+    // Auto-start sending routine if autoSendExtension is enabled on this campaign
     if (campaign.autoSendExtension && insertedContacts.length > 0) {
       (async () => {
         try {
-          await logger.info('EMAIL_GENERATION', `[AutoSend Extension] Generating email content and adding ${insertedContacts.length} extension contact(s) to sending queue for campaign "${campaign.name}"`, null, userId);
-
-          const fullCampaign = await prisma.campaign.findUnique({
-            where: { id: campaign.id },
-            include: { resume: true },
-          });
-
-          if (!fullCampaign) return;
-
-          const settings = (await prisma.settings.findUnique({ where: { id: userId } })) || {
-            name: 'Candidate',
-            github: '',
-            portfolio: '',
-            phone: '',
-            linkedin: '',
-            preferredRole: 'Software Engineer',
-            location: '',
-          };
-
-          for (const contact of insertedContacts) {
-            try {
-              let subject = '';
-              let body = '';
-
-              if (fullCampaign.templateType === 'SAVED_TEMPLATE' || fullCampaign.templateSubject || fullCampaign.templateBody) {
-                subject = replacePlaceholders(fullCampaign.templateSubject || 'Opportunities at {company} - {role} Application', contact, settings);
-                body = replacePlaceholders(fullCampaign.templateBody || 'Hi {firstName},\n\nI am writing to express my interest in software engineering opportunities at {company}, specifically for the {role} role.\n\nBest regards,\n{name}', contact, settings);
-              } else if (fullCampaign.templateType === 'MANUAL') {
-                const defaultSubject = 'Opportunities at {company} - {role} Application';
-                const defaultBody = 'Hi {firstName},\n\nI am writing to express my interest in software engineering opportunities at {company}, specifically for the {role} role.\n\nBest regards,\n{name}';
-                subject = replacePlaceholders(defaultSubject, contact, settings);
-                body = replacePlaceholders(defaultBody, contact, settings);
-              } else {
-                // Default fallback
-                const generated = await AIService.generateEmail(contact.id);
-                subject = generated.subject;
-                body = generated.body;
-              }
-
-              // Save generated email and add contact to READY_TO_SEND queue
-              await prisma.contact.update({
-                where: { id: contact.id },
-                data: {
-                  emailSubject: subject,
-                  emailBody: body,
-                  status: 'READY_TO_SEND',
-                },
-              });
-
-              await logger.info(
-                'EMAIL_GENERATION',
-                `[AutoSend Extension] Auto-generated email draft for ${contact.email} and added to outbox queue.`,
-                null,
-                userId
-              );
-            } catch (genErr: any) {
-              await prisma.contact.update({
-                where: { id: contact.id },
-                data: { status: 'FAILED' },
-              });
-              await logger.error(
-                'EMAIL_GENERATION',
-                `[AutoSend Extension] Failed to auto-generate email for ${contact.email}: ${genErr.message || genErr}`,
-                null,
-                userId
-              );
-            }
-          }
-
           // Trigger SendingEngine to process queue if Gmail is connected
           try {
             const gmailStatus = await GmailService.getConnectionStatus(userId);
@@ -208,14 +146,14 @@ router.post('/sync', async (req: AuthenticatedRequest, res) => {
               await SendingEngine.startCampaign(campaign.id);
               await logger.info(
                 'EMAIL_SENDING',
-                `[AutoSend Extension] Enqueued ${insertedContacts.length} email(s) and auto-started sending engine for campaign "${campaign.name}"`,
+                `[AutoSend Extension] Enqueued ${insertedContacts.length} auto-drafted email(s) and auto-started sending engine for campaign "${campaign.name}"`,
                 null,
                 userId
               );
             } else {
               await logger.warn(
                 'EMAIL_SENDING',
-                `[AutoSend Extension] Generated ${insertedContacts.length} email(s) in READY_TO_SEND queue, but Gmail is not connected. Connect Gmail to start sending.`,
+                `[AutoSend Extension] Auto-generated ${insertedContacts.length} email(s) in READY_TO_SEND queue, but Gmail is not connected. Connect Gmail to start sending.`,
                 null,
                 userId
               );

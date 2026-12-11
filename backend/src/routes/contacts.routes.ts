@@ -8,6 +8,7 @@ import { logger } from '../utils/logger';
 import { AIService } from '../services/ai.service';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { isEmailExcluded } from '../utils/exclusion';
+import { generateEmailDraft } from '../utils/template';
 
 const router = Router();
 const upload = multer({ dest: 'uploads/temp/' });
@@ -98,7 +99,8 @@ router.post('/import-csv', upload.single('file'), async (req: AuthenticatedReque
       return res.status(404).json({ error: 'Campaign not found or unauthorized' });
     }
 
-    const settings = await prisma.settings.findUnique({ where: { id: userId } }) || { technicalFilter: true };
+    const userSettings = await prisma.settings.findUnique({ where: { id: userId } });
+    const technicalFilter = userSettings ? userSettings.technicalFilter : true;
     const results: any[] = [];
 
     // Parse CSV
@@ -138,7 +140,7 @@ router.post('/import-csv', upload.single('file'), async (req: AuthenticatedReque
           const isTechnical = checkIsTechnical(title);
 
           // Apply Personal Email Filter if active (skips @gmail.com, @yahoo.com, etc.)
-          if (settings.technicalFilter) {
+          if (technicalFilter) {
             const isPersonal = email.endsWith('@gmail.com') || email.endsWith('@googlemail.com') || email.endsWith('@yahoo.com') || email.endsWith('@hotmail.com') || email.endsWith('@outlook.com') || email.endsWith('@icloud.com');
             if (isPersonal) {
               skippedCount++;
@@ -153,23 +155,29 @@ router.post('/import-csv', upload.single('file'), async (req: AuthenticatedReque
             continue; // Skip exact duplicates in the same campaign to satisfy unique constraints
           }
 
-          const isExcluded = isEmailExcluded(email, campaign.excludedEmails) || isEmailExcluded(email, (settings as any).excludedEmails);
+          const isExcluded = isEmailExcluded(email, campaign.excludedEmails) || isEmailExcluded(email, userSettings?.excludedEmails);
+          const contactFields = {
+            email,
+            firstName,
+            lastName,
+            company,
+            title,
+            role: title,
+          };
+          const draft = isExcluded ? null : generateEmailDraft(campaign, contactFields, userSettings);
 
           try {
             await prisma.contact.create({
               data: {
                 campaignId,
-                email,
-                firstName,
-                lastName,
-                company,
-                title,
-                role: title,
+                ...contactFields,
                 phone,
                 linkedin,
                 country,
                 isTechnical,
-                status: isExcluded ? 'SKIPPED' : 'PENDING',
+                emailSubject: draft?.subject ?? null,
+                emailBody: draft?.body ?? null,
+                status: isExcluded ? 'SKIPPED' : 'READY_TO_SEND',
                 duplicateStatus: dupStatus === 'NONE' ? null : dupStatus,
               },
             });
@@ -182,7 +190,7 @@ router.post('/import-csv', upload.single('file'), async (req: AuthenticatedReque
 
         await logger.info(
           'CSV_IMPORT',
-          `CSV imported: ${importedCount} contacts added, ${duplicateCount} duplicates skipped, ${skippedCount} items filtered/skipped.`
+          `CSV imported: ${importedCount} contacts added & emails auto-generated, ${duplicateCount} duplicates skipped, ${skippedCount} items filtered/skipped.`
         );
 
         res.json({
@@ -246,13 +254,16 @@ router.post('/import-paste', async (req: AuthenticatedRequest, res) => {
       }
 
       const isExcluded = isEmailExcluded(email, campaign.excludedEmails) || isEmailExcluded(email, userSettings?.excludedEmails);
+      const draft = isExcluded ? null : generateEmailDraft(campaign, { email }, userSettings);
 
       try {
         await prisma.contact.create({
           data: {
             campaignId: campaignIdNum,
             email,
-            status: isExcluded ? 'SKIPPED' : 'PENDING',
+            emailSubject: draft?.subject ?? null,
+            emailBody: draft?.body ?? null,
+            status: isExcluded ? 'SKIPPED' : 'READY_TO_SEND',
             duplicateStatus: dupStatus === 'NONE' ? null : dupStatus,
           },
         });
@@ -264,7 +275,7 @@ router.post('/import-paste', async (req: AuthenticatedRequest, res) => {
 
     await logger.info(
       'CSV_IMPORT',
-      `Imported pasted list: ${importedCount} added, ${duplicateCount} duplicates, ${errorCount} errors.`
+      `Imported pasted list: ${importedCount} added & auto-generated, ${duplicateCount} duplicates, ${errorCount} errors.`
     );
 
     res.json({
@@ -313,26 +324,32 @@ router.post('/import-manual', async (req: AuthenticatedRequest, res) => {
       }
     }
     const isExcluded = isEmailExcluded(email, campaign.excludedEmails) || isEmailExcluded(email, userSettings?.excludedEmails);
+    const contactFields = {
+      email,
+      firstName,
+      lastName,
+      title,
+      role: title,
+      company,
+    };
+    const draft = isExcluded ? null : generateEmailDraft(campaign, contactFields, userSettings);
 
     const contact = await prisma.contact.create({
       data: {
         campaignId: campaignIdNum,
-        email,
-        firstName,
-        lastName,
-        title,
-        role: title,
-        company,
+        ...contactFields,
         phone,
         linkedin,
         country,
         isTechnical,
-        status: isExcluded ? 'SKIPPED' : 'PENDING',
+        emailSubject: draft?.subject ?? null,
+        emailBody: draft?.body ?? null,
+        status: isExcluded ? 'SKIPPED' : 'READY_TO_SEND',
         duplicateStatus: dupStatus === 'NONE' ? null : dupStatus,
       },
     });
 
-    await logger.info('API', `Manually added contact: ${email}`);
+    await logger.info('API', `Manually added contact & auto-generated email: ${email}`);
     res.status(201).json(contact);
   } catch (error: any) {
     res.status(500).json({ error: error.message || 'Failed to add manual contact' });

@@ -53,6 +53,7 @@ export interface CampaignMetrics {
   sent: number;
   failed: number;
   skipped: number;
+  left?: number;
   drafts?: number;
   gmailCount?: number;
 }

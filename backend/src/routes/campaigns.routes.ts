@@ -5,7 +5,7 @@ import { SendingEngine } from '../services/sending.engine';
 import { AIService } from '../services/ai.service';
 import { logger } from '../utils/logger';
 import { AuthenticatedRequest } from '../middleware/auth';
-import { replacePlaceholders } from '../utils/template';
+import { generateEmailDraft } from '../utils/template';
 import { getDuplicateStatus } from './contacts.routes';
 import { isEmailExcluded } from '../utils/exclusion';
 
@@ -416,6 +416,7 @@ router.post('/import-shared', async (req: AuthenticatedRequest, res) => {
 
     let finalCampaignId: number;
     let finalCampaignName: string;
+    let targetCampaign: any;
 
     if (createNewCampaign || !targetCampaignId) {
       finalCampaignName = newCampaignName?.trim() || `${sourceCampaign.name} (Shared)`;
@@ -430,6 +431,7 @@ router.post('/import-shared', async (req: AuthenticatedRequest, res) => {
         },
       });
       finalCampaignId = newCamp.id;
+      targetCampaign = newCamp;
     } else {
       finalCampaignId = Number(targetCampaignId);
       const existing = await prisma.campaign.findFirst({
@@ -439,7 +441,10 @@ router.post('/import-shared', async (req: AuthenticatedRequest, res) => {
         return res.status(404).json({ error: 'Target campaign not found or unauthorized.' });
       }
       finalCampaignName = existing.name;
+      targetCampaign = existing;
     }
+
+    const userSettings = await prisma.settings.findUnique({ where: { id: userId } });
 
     let importedCount = 0;
     let duplicateCount = 0;
@@ -451,22 +456,30 @@ router.post('/import-shared', async (req: AuthenticatedRequest, res) => {
         continue;
       }
 
+      const isExcluded = isEmailExcluded(c.email, targetCampaign.excludedEmails) || isEmailExcluded(c.email, userSettings?.excludedEmails);
+      const contactFields = {
+        email: c.email,
+        firstName: c.firstName,
+        lastName: c.lastName,
+        company: c.company,
+        title: c.title,
+        role: c.role || c.title,
+      };
+      const draft = isExcluded ? null : generateEmailDraft(targetCampaign, contactFields, userSettings);
+
       try {
         await prisma.contact.create({
           data: {
             campaignId: finalCampaignId,
-            email: c.email,
-            firstName: c.firstName,
-            lastName: c.lastName,
-            company: c.company,
-            title: c.title,
-            role: c.role || c.title,
+            ...contactFields,
             phone: c.phone,
             linkedin: c.linkedin,
             country: c.country,
             isTechnical: c.isTechnical,
             duplicateStatus: dupStatus === 'NONE' ? null : dupStatus,
-            status: 'PENDING',
+            emailSubject: draft?.subject ?? null,
+            emailBody: draft?.body ?? null,
+            status: isExcluded ? 'SKIPPED' : 'READY_TO_SEND',
           },
         });
         importedCount++;
@@ -499,7 +512,11 @@ function buildContactWhere(campaignId: number, search: string, status: string) {
   const where: any = { campaignId };
 
   if (status && status !== 'ALL') {
-    where.status = status;
+    if (status === 'LEFT') {
+      where.status = { in: ['READY_TO_SEND', 'PENDING', 'GENERATING', 'FAILED'] };
+    } else {
+      where.status = status;
+    }
   }
 
   if (search) {
@@ -553,6 +570,7 @@ async function getCampaignContactMetrics(campaignId: number) {
     sent: 0,
     failed: 0,
     skipped: 0,
+    left: 0,
     drafts,
     gmailCount,
   };
@@ -569,6 +587,8 @@ async function getCampaignContactMetrics(campaignId: number) {
       case 'SKIPPED': metrics.skipped += count; break;
     }
   }
+
+  metrics.left = metrics.ready + metrics.pending + metrics.generating + metrics.failed;
 
   return metrics;
 }
@@ -986,7 +1006,7 @@ router.post('/:id/skip-queue', async (req: AuthenticatedRequest, res) => {
     });
 
     if (readyCount === 0) {
-      return res.status(400).json({ error: 'No ready emails in queue to send. Generate emails first.' });
+      return res.status(400).json({ error: 'No ready emails in queue to send.' });
     }
 
     const result = await SendingEngine.skipNextQueue(id, userId);
@@ -1128,14 +1148,10 @@ router.post('/:id/generate', async (req: AuthenticatedRequest, res) => {
             let subject = '';
             let body = '';
 
-            if (currentCampaign.templateType === 'SAVED_TEMPLATE' || currentCampaign.templateSubject || currentCampaign.templateBody) {
-              subject = replacePlaceholders(currentCampaign.templateSubject || 'Opportunities at {company} - {role} Application', contact, settings);
-              body = replacePlaceholders(currentCampaign.templateBody || 'Hi {firstName},\n\nI am writing to express my interest in software engineering opportunities at {company}, specifically for the {role} role.\n\nBest regards,\n{name}', contact, settings);
-            } else if (currentCampaign.templateType === 'MANUAL') {
-              const defaultSubject = 'Opportunities at {company} - {role} Application';
-              const defaultBody = 'Hi {firstName},\n\nI am writing to express my interest in software engineering opportunities at {company}, specifically for the {role} role.\n\n[Custom edits...]\n\nBest regards,\n{name}\n{portfolio}\n{github}';
-              subject = replacePlaceholders(defaultSubject, contact, settings);
-              body = replacePlaceholders(defaultBody, contact, settings);
+            if (currentCampaign.templateType === 'SAVED_TEMPLATE' || currentCampaign.templateType === 'MANUAL' || currentCampaign.templateSubject || currentCampaign.templateBody) {
+              const draft = generateEmailDraft(currentCampaign, contact, settings);
+              subject = draft.subject;
+              body = draft.body;
             } else {
               // Fallback
               const generated = await AIService.generateEmail(contact.id);

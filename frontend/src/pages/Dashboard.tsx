@@ -414,7 +414,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user }) => {
               <div className="py-4 px-3 rounded-[12px] bg-stone-50/70 border border-dashed border-stone-200 text-center space-y-1">
                 <p className="text-xs font-semibold text-[#2A1A0F]">No pending emails in queue</p>
                 <p className="text-[11px] text-[#735E50]">
-                  Import contacts in Email Folders or generate AI drafts to fill your outbox queue.
+                  Import contacts in Email Folders to automatically draft emails and fill your outbox queue.
                 </p>
               </div>
             )}

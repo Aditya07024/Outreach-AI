@@ -820,7 +820,7 @@ export const ScanView: React.FC = () => {
                 <div className="flex items-center gap-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 animate-fade-in">
                   <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
                   <span className="text-[10px] leading-relaxed">
-                    All found contacts are automatically saved to your campaign.
+                    All found contacts are saved & emails are auto-drafted, ready to send.
                   </span>
                 </div>
               )}

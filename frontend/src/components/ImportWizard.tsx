@@ -176,7 +176,7 @@ export const ImportWizard: React.FC<ImportWizardProps> = ({ campaignId, onImport
 
       setStatusMsg({
         type: 'success',
-        text: 'CSV imported successfully.',
+        text: 'CSV imported and emails auto-generated (ready to send).',
         details: {
           imported: data.imported,
           duplicates: data.duplicates,
@@ -215,7 +215,7 @@ export const ImportWizard: React.FC<ImportWizardProps> = ({ campaignId, onImport
 
       setStatusMsg({
         type: 'success',
-        text: 'Email list imported successfully.',
+        text: 'Email list imported and emails auto-generated (ready to send).',
         details: {
           imported: data.imported,
           duplicates: data.duplicates,
@@ -251,7 +251,7 @@ export const ImportWizard: React.FC<ImportWizardProps> = ({ campaignId, onImport
 
       setStatusMsg({
         type: 'success',
-        text: `Successfully added ${data.email}.`,
+        text: `Successfully added ${data.email} and auto-generated email.`,
         details: {
           imported: 1,
           duplicates: data.duplicateStatus ? 1 : 0,

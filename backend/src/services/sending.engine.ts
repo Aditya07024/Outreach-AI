@@ -2,7 +2,7 @@ import prisma from '../utils/prisma';
 import { GmailService } from './gmail.service';
 import { logger } from '../utils/logger';
 import { isEmailExcluded } from '../utils/exclusion';
-import { replacePlaceholders } from '../utils/template';
+import { generateEmailDraft } from '../utils/template';
 import fs from 'fs';
 
 export function getEffectiveDailyLimit(settings: any): { effectiveLimit: number; warmupWeek: number; isWarmup: boolean } {
@@ -516,15 +516,7 @@ export class SendingEngine {
       if (!campaign) return 0;
 
       const ownerId = campaign.userId || userId || 1;
-      const settings = (await prisma.settings.findUnique({ where: { id: ownerId } })) || {
-        name: 'Candidate',
-        github: '',
-        portfolio: '',
-        phone: '',
-        linkedin: '',
-        preferredRole: 'Software Engineer',
-        location: '',
-      };
+      const settings = await prisma.settings.findUnique({ where: { id: ownerId } });
 
       // Find all contacts in this campaign that need email generation
       const pendingContacts = await prisma.contact.findMany({
@@ -540,24 +532,16 @@ export class SendingEngine {
 
       if (pendingContacts.length === 0) return 0;
 
-      const defaultSubject = 'Opportunities at {company} - {role} Application';
-      const defaultBody =
-        'Hi {firstName},\n\nI have been following your engineering team at {company} and would love to express interest in the {role} role.\n\nI have attached my resume for your review. You can view my portfolio at {portfolio} and GitHub at {github}.\n\nBest regards,\n{name}';
-
-      const subjectTemplate = campaign.templateSubject || defaultSubject;
-      const bodyTemplate = campaign.templateBody || defaultBody;
-
       let updatedCount = 0;
       for (const contact of pendingContacts) {
         try {
-          const subject = replacePlaceholders(subjectTemplate, contact, settings);
-          const body = replacePlaceholders(bodyTemplate, contact, settings);
+          const draft = generateEmailDraft(campaign, contact, settings);
 
           await prisma.contact.update({
             where: { id: contact.id },
             data: {
-              emailSubject: subject,
-              emailBody: body,
+              emailSubject: draft.subject,
+              emailBody: draft.body,
               status: 'READY_TO_SEND',
             },
           });

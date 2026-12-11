@@ -121,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <nav className="flex flex-col gap-5" aria-label="Sidebar Navigation">
             {navigationSections.map((section, sIdx) => (
               <div key={sIdx} className="space-y-1">
-                <div className="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <div className="px-3 pb-1.5 border-b border-slate-100 text-[10px] font-black uppercase tracking-wider text-slate-400">
                   {section.title}
                 </div>
                 <div className="space-y-1 pt-1">

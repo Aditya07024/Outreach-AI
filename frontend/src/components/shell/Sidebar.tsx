@@ -305,7 +305,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           {navigationSections.map((section, sIdx) => (
             <div key={sIdx} className="space-y-1">
-              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#735E50]/70 font-mono">
+              <div className="px-3 pb-1.5 mb-1 border-b border-[rgba(42,26,15,0.08)] text-[10px] font-bold uppercase tracking-wider text-[#735E50]/70 font-mono">
                 {section.title}
               </div>
 
