@@ -30,7 +30,7 @@ interface ImportWizardProps {
 type TabType = 'csv' | 'paste' | 'manual' | 'shared';
 
 export const ImportWizard: React.FC<ImportWizardProps> = ({ campaignId, onImportComplete, initialShareCode }) => {
-  const [activeTab, setActiveTab] = useState<TabType>(initialShareCode ? 'shared' : 'csv');
+  const [activeTab, setActiveTab] = useState<TabType>(initialShareCode ? 'shared' : 'paste');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [csvFile, setCsvFile] = useState<File | null>(null);
   

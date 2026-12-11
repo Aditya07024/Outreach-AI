@@ -36,6 +36,7 @@ import {
   SquaresFour,
   ListBullets,
   CaretDown,
+  CaretUp,
   CaretLeft,
   CaretRight,
   PaperPlaneRight,
@@ -67,7 +68,7 @@ export const Campaigns: React.FC = () => {
   // View controllers
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [campaignListFilter, setCampaignListFilter] = useState<'ALL' | 'SENDING' | 'PAUSED' | 'COMPLETED' | 'DRAFT'>('ALL');
-  const [detailTab, setDetailTab] = useState<'contacts' | 'import' | 'template' | 'exclusions' | 'logs'>('contacts');
+  const [openPanel, setOpenPanel] = useState<'import' | 'template' | 'exclusions' | 'logs' | null>(null);
   const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
 
   // Search & filter states
@@ -164,7 +165,7 @@ export const Campaigns: React.FC = () => {
       );
     });
     return () => mm.revert();
-  }, [selectedCampId, campaigns.length, viewMode, campaignListFilter, detailTab]);
+  }, [selectedCampId, campaigns.length, viewMode, campaignListFilter]);
 
   const fetchActivityLogs = async () => {
     try {
@@ -485,7 +486,7 @@ export const Campaigns: React.FC = () => {
     setDebouncedContactSearch(initialSearch);
     setContactStatusFilter('ALL');
     setSelectedCampId(campaignId);
-    setDetailTab('contacts');
+    setOpenPanel(null);
   };
 
   const handleContactPageChange = (nextPage: number) => {
@@ -1820,22 +1821,23 @@ export const Campaigns: React.FC = () => {
                 />
               </Glass>
 
-              {/* Workspace Navigation Tabs (Ground-up Structure) */}
-              <div className="flex items-center gap-2 border-b border-[rgba(42,26,15,0.1)] pb-2 overflow-x-auto campaign-reveal">
+              {/* Collapsible Tool Options (Click to open/close with down/up arrow) */}
+              <div className="flex items-center gap-2 border-b border-[rgba(42,26,15,0.1)] pb-3 overflow-x-auto campaign-reveal">
                 {[
-                  { id: 'import', label: 'Add & Import Emails', icon: <Plus className="w-4 h-4" weight="bold" /> },
-                  { id: 'template', label: 'Email Template & Rules', icon: <GearSix className="w-4 h-4" weight="duotone" /> },
-                  { id: 'exclusions', label: 'Excluded Contacts', icon: <Prohibit className="w-4 h-4" weight="bold" />, count: (editExcludedEmails ? editExcludedEmails.split(',').filter(x => x.trim().length > 0).length : 0) },
-                  // { id: 'contacts', label: 'Recruiter Emails Table', icon: <Users className="w-4 h-4" weight="duotone" />, count: campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0) },
-                  // { id: 'logs', label: 'Live Dispatch Console', icon: <Terminal className="w-4 h-4" weight="duotone" />, count: activityLogs.length },
+                  { id: 'import' as const, label: 'Add & Import Emails', icon: <Plus className="w-4 h-4" weight="bold" /> },
+                  { id: 'template' as const, label: 'Email Template & Rules', icon: <GearSix className="w-4 h-4" weight="duotone" /> },
+                  { id: 'exclusions' as const, label: 'Excluded Contacts', icon: <Prohibit className="w-4 h-4" weight="bold" />, count: (editExcludedEmails ? editExcludedEmails.split(',').filter(x => x.trim().length > 0).length : 0) },
+                  // { id: 'logs' as const, label: 'Live Dispatch Console', icon: <Terminal className="w-4 h-4" weight="duotone" />, count: activityLogs.length },
                 ].map((tab) => {
-                  const isActive = detailTab === tab.id;
+                  const isOpen = openPanel === tab.id;
                   return (
                     <button
                       key={tab.id}
-                      onClick={() => setDetailTab(tab.id as any)}
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenPanel((prev) => (prev === tab.id ? null : tab.id))}
                       className={`flex items-center gap-2 px-5 py-2.5 rounded-[14px] text-xs font-extrabold transition-all cursor-pointer shrink-0 ${
-                        isActive
+                        isOpen
                           ? 'bg-[#2A1A0F] text-white shadow-md'
                           : 'bg-white/70 hover:bg-white text-[#735E50] hover:text-[#2A1A0F] border border-[rgba(42,26,15,0.06)]'
                       }`}
@@ -1844,10 +1846,15 @@ export const Campaigns: React.FC = () => {
                       <span>{tab.label}</span>
                       {tab.count !== undefined && (
                         <span className={`text-[10px] font-mono px-2 py-0.2 rounded-full ${
-                          isActive ? 'bg-white/20 text-white' : 'bg-stone-100 text-[#735E50]'
+                          isOpen ? 'bg-white/20 text-white' : 'bg-stone-100 text-[#735E50]'
                         }`}>
                           {tab.count}
                         </span>
+                      )}
+                      {isOpen ? (
+                        <CaretUp className="w-3.5 h-3.5 ml-0.5 shrink-0" weight="bold" />
+                      ) : (
+                        <CaretDown className="w-3.5 h-3.5 ml-0.5 shrink-0" weight="bold" />
                       )}
                     </button>
                   );
@@ -1855,354 +1862,17 @@ export const Campaigns: React.FC = () => {
               </div>
 
               {/* ========================================================= */}
-              {/* TAB 1: CONTACTS & EMAILS DATATABLE */}
-              {/* ========================================================= */}
-              {detailTab === 'contacts' && (
-                <div ref={contactsTableRef}>
-                <Glass variant="surface" radius="outer" className="overflow-hidden shadow-sm space-y-0 campaign-reveal">
-                  {/* Table Control Bar */}
-                  <div className="p-5 border-b border-[rgba(42,26,15,0.08)] bg-white/40 space-y-3.5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-sm font-extrabold text-[#2A1A0F] tracking-tight">Active Recruiter Queue</h3>
-                        <p className="text-[11px] text-[#735E50] mt-0.5">
-                          Inspect AI-drafted subject lines, review personalized pitches, and track single-candidate delivery.
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {(() => {
-                          const gmailCount = campaignDetails.metrics?.gmailCount ?? (campaignDetails.contacts || []).filter(c => isGmailEmail(c.email) && c.status !== 'SENT').length;
-                          if (gmailCount === 0) return null;
-                          return (
-                            <button
-                              type="button"
-                              onClick={handleOpenGmailModal}
-                              disabled={isLoadingGmailModal}
-                              className="px-3 py-1.5 rounded-[10px] bg-[#E63946]/10 hover:bg-[#E63946]/20 text-[#E63946] border border-[#E63946]/25 text-[10.5px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
-                            >
-                              {isLoadingGmailModal ? (
-                                <CircleNotch className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <UserMinus className="w-3.5 h-3.5" weight="bold" />
-                              )}
-                              <span>Remove {gmailCount} @gmail</span>
-                            </button>
-                          );
-                        })()}
-
-                        <button
-                          type="button"
-                          onClick={() => setDetailTab('import')}
-                          className="px-3.5 py-1.5 bg-[#FF6B1A] hover:bg-[#E55A0F] text-white rounded-[10px] text-[10.5px] font-bold transition-all shadow-xs flex items-center gap-1 cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" weight="bold" />
-                          <span>Add More Emails</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Quick Email Left / Email Sent Pills */}
-                    {(() => {
-                      const totalCount = campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0);
-                      const sentCount = campaignDetails.metrics?.sent ?? (campaignDetails.contacts?.filter(c => c.status === 'SENT').length || 0);
-                      const leftCount = campaignDetails.metrics?.left ?? (
-                        (campaignDetails.metrics?.ready ?? (campaignDetails.contacts?.filter(c => c.status === 'READY_TO_SEND').length || 0)) +
-                        (campaignDetails.metrics?.pending ?? (campaignDetails.contacts?.filter(c => c.status === 'PENDING').length || 0)) +
-                        (campaignDetails.metrics?.generating ?? (campaignDetails.contacts?.filter(c => c.status === 'GENERATING').length || 0)) +
-                        (campaignDetails.metrics?.failed ?? (campaignDetails.contacts?.filter(c => c.status === 'FAILED').length || 0))
-                      );
-
-                      return (
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          {[
-                            { id: 'ALL', label: 'All Emails', count: totalCount, activeClass: 'bg-[#2A1A0F] text-white border-[#2A1A0F]' },
-                            { id: 'LEFT', label: 'Email Left', count: leftCount, activeClass: 'bg-[#FF6B1A] text-white border-[#FF6B1A]' },
-                            { id: 'SENT', label: 'Email Sent', count: sentCount, activeClass: 'bg-[#1DA365] text-white border-[#1DA365]' },
-                          ].map((pill) => {
-                            const isActive = contactStatusFilter === pill.id;
-                            return (
-                              <button
-                                key={pill.id}
-                                type="button"
-                                onClick={() => {
-                                  setContactStatusFilter(pill.id);
-                                  setContactPage(1);
-                                }}
-                                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[11px] text-xs font-bold border transition-all cursor-pointer shadow-2xs ${
-                                  isActive
-                                    ? pill.activeClass
-                                    : 'bg-white/80 hover:bg-white text-[#735E50] hover:text-[#2A1A0F] border-[rgba(42,26,15,0.12)]'
-                                }`}
-                              >
-                                <span>{pill.label}</span>
-                                <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                                  isActive ? 'bg-white/20 text-white' : 'bg-[rgba(42,26,15,0.06)] text-[#735E50]'
-                                }`}>
-                                  {pill.count}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      );
-                    })()}
-
-                    {/* Filter & Search Bar */}
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
-                      <div className="relative flex-1">
-                        <MagnifyingGlass className="w-3.5 h-3.5 text-[#735E50] absolute left-3 top-1/2 -translate-y-1/2" weight="bold" />
-                        <input
-                          type="text"
-                          value={contactSearch}
-                          onChange={(e) => setContactSearch(e.target.value)}
-                          placeholder="Search candidate by name, company, role, or recruiter email..."
-                          className="w-full pl-9 pr-8 py-2 rounded-[12px] border border-[rgba(42,26,15,0.12)] bg-white/90 text-xs text-[#2A1A0F] placeholder-[#9C8E84] focus:outline-none focus:bg-white focus:border-[#FF6B1A] transition-all shadow-inner"
-                        />
-                        {contactSearch && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setContactSearch('');
-                              setDebouncedContactSearch('');
-                              setContactPage(1);
-                            }}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#735E50] hover:text-[#2A1A0F] rounded-full cursor-pointer"
-                          >
-                            <X className="w-3.5 h-3.5" weight="bold" />
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <select
-                          value={contactStatusFilter}
-                          onChange={(e) => {
-                            setContactStatusFilter(e.target.value);
-                            setContactPage(1);
-                          }}
-                          className="rounded-[12px] border border-[rgba(42,26,15,0.12)] bg-white/90 px-3 py-2 text-xs font-semibold text-[#2A1A0F] focus:outline-none focus:border-[#FF6B1A] transition-all shadow-2xs cursor-pointer"
-                        >
-                          <option value="ALL">All Statuses ({campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0)})</option>
-                          <option value="LEFT">Email Left ({campaignDetails.metrics?.left ?? ((campaignDetails.metrics?.ready ?? 0) + (campaignDetails.metrics?.pending ?? 0) + (campaignDetails.metrics?.generating ?? 0) + (campaignDetails.metrics?.failed ?? 0))})</option>
-                          <option value="SENT">Email Sent ({campaignDetails.metrics?.sent ?? (campaignDetails.contacts?.filter(c => c.status === 'SENT').length || 0)})</option>
-                          <option value="READY_TO_SEND">Ready to Send ({campaignDetails.metrics?.ready ?? (campaignDetails.contacts?.filter(c => c.status === 'READY_TO_SEND').length || 0)})</option>
-                          <option value="PENDING">Pending ({campaignDetails.metrics?.pending ?? (campaignDetails.contacts?.filter(c => c.status === 'PENDING').length || 0)})</option>
-                          <option value="GENERATING">Generating ({campaignDetails.metrics?.generating ?? (campaignDetails.contacts?.filter(c => c.status === 'GENERATING').length || 0)})</option>
-                          <option value="FAILED">Failed ({campaignDetails.metrics?.failed ?? (campaignDetails.contacts?.filter(c => c.status === 'FAILED').length || 0)})</option>
-                          <option value="SKIPPED">Skipped ({campaignDetails.metrics?.skipped ?? (campaignDetails.contacts?.filter(c => c.status === 'SKIPPED').length || 0)})</option>
-                        </select>
-
-                        {(contactSearch.trim() || contactStatusFilter !== 'ALL') && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setContactSearch('');
-                              setDebouncedContactSearch('');
-                              setContactStatusFilter('ALL');
-                              setContactPage(1);
-                            }}
-                            className="px-3 py-2 bg-white/80 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[12px] text-[10px] transition-all cursor-pointer shrink-0 shadow-2xs"
-                          >
-                            Reset
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Datatable Body */}
-                  <div className={`overflow-x-auto transition-opacity duration-150 ${isLoadingContactsPage ? 'opacity-60 pointer-events-none' : ''}`}>
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-[rgba(42,26,15,0.08)] bg-white/50 text-[#735E50] uppercase font-bold text-[9.5px] tracking-wider">
-                          <th className="p-4">Recruiter Email</th>
-                          <th className="p-4">Target Company</th>
-                          <th className="p-4">Hiring Position</th>
-                          <th className="p-4">Recruiter Classifier</th>
-                          <th className="p-4">Dispatch Status</th>
-                          <th className="p-4">Generated Email Pitch</th>
-                          <th className="p-4 text-center">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[rgba(42,26,15,0.05)]">
-                        {(campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0)) === 0 ? (
-                          <tr>
-                            <td colSpan={7} className="p-10 text-center text-[#735E50] text-xs space-y-2">
-                              <Users className="w-8 h-8 text-[#9C8E84] mx-auto" weight="duotone" />
-                              <p className="font-bold text-[#2A1A0F]">No emails found in this campaign.</p>
-                              <p className="text-[11px]">Click "Add & Import Emails" tab above to upload CSV or paste emails.</p>
-                            </td>
-                          </tr>
-                        ) : !campaignDetails.contacts || campaignDetails.contacts.length === 0 ? (
-                          <tr>
-                            <td colSpan={7} className="p-10 text-center text-[#735E50] text-xs space-y-2">
-                              <EnvelopeSimple className="w-8 h-8 text-[#9C8E84] mx-auto" weight="duotone" />
-                              <p className="font-bold text-[#2A1A0F]">No emails match your filter criteria.</p>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setContactSearch('');
-                                  setDebouncedContactSearch('');
-                                  setContactStatusFilter('ALL');
-                                  setContactPage(1);
-                                }}
-                                className="px-3.5 py-1.5 bg-white/80 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[12px] text-[10px] transition-colors cursor-pointer"
-                              >
-                                Clear Filter
-                              </button>
-                            </td>
-                          </tr>
-                        ) : (
-                          campaignDetails.contacts.map((contact) => (
-                            <tr key={contact.id} className="hover:bg-white/60 transition-colors">
-                              <td className="p-4">
-                                <div className="font-bold text-[#2A1A0F] text-sm flex items-center gap-1.5">
-                                  <span>{contact.firstName ? `${contact.firstName} ${contact.lastName || ''}` : 'Recruiter'}</span>
-                                  {contact.linkedin && (
-                                    <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-[#0A66C2] hover:opacity-80">
-                                      <ArrowSquareOut className="w-3.5 h-3.5" />
-                                    </a>
-                                  )}
-                                </div>
-                                <div className={`text-[10.5px] font-mono mt-0.5 inline-block ${
-                                  contactSearch.trim() && contact.email.toLowerCase().includes(contactSearch.trim().toLowerCase())
-                                    ? 'text-[#FF6B1A] bg-[#FF6B1A]/10 border border-[#FF6B1A]/25 px-1.5 py-0.5 rounded-[6px]'
-                                    : 'text-[#735E50]'
-                                }`}>
-                                  {contact.email}
-                                </div>
-                              </td>
-
-                              <td className="p-4">
-                                <span className="font-semibold text-[#2A1A0F] bg-white/70 border border-[rgba(42,26,15,0.08)] px-2.5 py-1 rounded-[8px]">
-                                  {contact.company || '—'}
-                                </span>
-                              </td>
-
-                              <td className="p-4 text-[#735E50] font-medium">
-                                {contact.title || contact.role || '—'}
-                              </td>
-
-                              <td className="p-4">
-                                <span className={`px-2.5 py-1 rounded-[8px] text-[9px] font-bold uppercase border shadow-2xs ${
-                                  contact.isTechnical 
-                                    ? 'bg-[#1DA365]/10 text-[#146C43] border-[#1DA365]/25' 
-                                    : 'bg-white/80 text-[#735E50] border-[rgba(42,26,15,0.08)]'
-                                }`}>
-                                  {contact.isTechnical ? 'Technical Recruiter' : 'General HR'}
-                                </span>
-                              </td>
-
-                              <td className="p-4">
-                                <span className={`px-2.5 py-1 rounded-[8px] text-[9.5px] font-bold uppercase border inline-flex items-center gap-1 ${
-                                  contact.status === 'SENT' 
-                                    ? 'bg-[#1DA365]/10 border-[#1DA365]/30 text-[#1DA365]'
-                                    : contact.status === 'READY_TO_SEND'
-                                    ? 'bg-[#2A1A0F]/10 border-[#2A1A0F]/20 text-[#2A1A0F]'
-                                    : contact.status === 'FAILED'
-                                    ? 'bg-[#E63946]/10 border-[#E63946]/30 text-[#E63946]'
-                                    : contact.status === 'SKIPPED'
-                                    ? 'bg-[#D97706]/10 border-[#D97706]/30 text-[#D97706]'
-                                    : 'bg-[rgba(42,26,15,0.06)] border-[rgba(42,26,15,0.12)] text-[#735E50]'
-                                }`}>
-                                  {contact.status === 'SENT' && <Check className="w-3 h-3" weight="bold" />}
-                                  {contact.status}
-                                </span>
-                              </td>
-
-                              <td className="p-5">
-                                {contact.emailSubject ? (
-                                  <div className="flex items-center">
-                                    <button
-                                      onClick={() => openContactEditor(contact)}
-                                      className="flex items-center px-3 py-1.5 bg-white/90 hover:bg-[#FF6B1A] hover:text-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[10px] text-[10.5px] transition-all cursor-pointer shadow-2xs group"
-                                    >
-                                      <span>Review Email</span>
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <button
-                                    onClick={() => handleRegenerateContactDirect(contact.id)}
-                                    className="flex items-center px-3 py-1.5 bg-[#FF6B1A]/10 hover:bg-[#FF6B1A] hover:text-white border border-[#FF6B1A]/25 text-[#FF6B1A] font-bold rounded-[10px] text-[10.5px] transition-all cursor-pointer shadow-2xs"
-                                    title="Generate email for this contact"
-                                  >
-                                    <span>Draft Pitch</span>
-                                  </button>
-                                )}
-                              </td>
-
-                              <td className="p-4 text-center">
-                                <button
-                                  onClick={() => handleDeleteContact(contact.id)}
-                                  className="p-1.5 text-[#735E50] hover:text-[#E63946] hover:bg-[#E63946]/10 rounded-[8px] transition-colors cursor-pointer"
-                                  title="Remove contact"
-                                >
-                                  <UserMinus className="w-4 h-4" weight="bold" />
-                                </button>
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Backend Pagination Controls (50 contacts per page) */}
-                  {campaignDetails.contactsPagination && campaignDetails.contactsPagination.totalFiltered > 0 && (
-                    <div className="p-4 bg-white/40 border-t border-[rgba(42,26,15,0.08)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#735E50]">
-                      <span className="text-[11px] font-mono flex items-center gap-2">
-                        {isLoadingContactsPage ? (
-                          <CircleNotch className="w-3.5 h-3.5 text-[#FF6B1A] animate-spin" />
-                        ) : (
-                          <span className="w-2 h-2 rounded-full bg-[#FF6B1A]" />
-                        )}
-                        Showing {((campaignDetails.contactsPagination.page - 1) * campaignDetails.contactsPagination.limit) + 1}–{Math.min(campaignDetails.contactsPagination.page * campaignDetails.contactsPagination.limit, campaignDetails.contactsPagination.totalFiltered)} of {campaignDetails.contactsPagination.totalFiltered} emails
-                      </span>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={!campaignDetails.contactsPagination.hasPrevPage || isLoadingContactsPage}
-                          onClick={() => handleContactPageChange(campaignDetails.contactsPagination!.page - 1)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/90 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[12px] text-[10.5px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                          <CaretLeft className="w-3.5 h-3.5" weight="bold" />
-                          <span>Previous</span>
-                        </button>
-
-                        <span className="px-3 py-1.5 rounded-[10px] bg-white/70 border border-[rgba(42,26,15,0.08)] text-[11px] font-mono font-bold text-[#2A1A0F]">
-                          Page {campaignDetails.contactsPagination.page} of {campaignDetails.contactsPagination.totalPages}
-                        </span>
-
-                        <button
-                          type="button"
-                          disabled={!campaignDetails.contactsPagination.hasNextPage || isLoadingContactsPage}
-                          onClick={() => handleContactPageChange(campaignDetails.contactsPagination!.page + 1)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF6B1A] hover:bg-[#E55A0F] text-white font-bold rounded-[12px] text-[10.5px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs disabled:opacity-40 disabled:bg-white/90 disabled:text-[#735E50] disabled:border disabled:border-[rgba(42,26,15,0.12)] disabled:cursor-not-allowed"
-                        >
-                          <span>Next</span>
-                          <CaretRight className="w-3.5 h-3.5" weight="bold" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </Glass>
-                </div>
-              )}
-
-              {/* ========================================================= */}
               {/* TAB 2: ADD & IMPORT EMAILS */}
               {/* ========================================================= */}
-              {detailTab === 'import' && (
-                <div className="campaign-reveal space-y-4">
+              {openPanel === 'import' && (
+                <div className="space-y-4">
 
                   <ImportWizard 
                     campaignId={selectedCampId} 
                     onImportComplete={() => {
                       fetchCampaignDetails(selectedCampId);
                       fetchCampaigns();
-                      setDetailTab('contacts');
+                      setOpenPanel(null);
                     }} 
                   />
                 </div>
@@ -2211,8 +1881,8 @@ export const Campaigns: React.FC = () => {
               {/* ========================================================= */}
               {/* TAB 3: EMAIL TEMPLATE & SETTINGS */}
               {/* ========================================================= */}
-              {detailTab === 'template' && (
-                <Glass variant="surface" radius="outer" className="p-6 md:p-8 space-y-6 shadow-sm campaign-reveal text-[#2A1A0F]">
+              {openPanel === 'template' && (
+                <Glass variant="surface" radius="outer" className="p-6 md:p-8 space-y-6 shadow-sm text-[#2A1A0F]">
                   <div className="flex justify-between items-center pb-3 border-b border-[rgba(42,26,15,0.08)]">
                     <div>
                       <h3 className="text-base font-extrabold text-[#2A1A0F]">Folder Configuration & AI Prompts</h3>
@@ -2303,13 +1973,13 @@ export const Campaigns: React.FC = () => {
                           <Sparkle className="w-4 h-4 text-[#FF6B1A]" weight="fill" />
                           Mail Content
                         </span>
-                        <div className="flex items-center gap-1 text-[9.5px] text-[#735E50] font-mono">
+                        {/* <div className="flex items-center gap-1 text-[9.5px] text-[#735E50] font-mono">
                           <span>Allowed:</span>
                           <span className="bg-white px-1.5 py-0.5 rounded border">{"{firstName}"}</span>
                           <span className="bg-white px-1.5 py-0.5 rounded border">{"{company}"}</span>
                           <span className="bg-white px-1.5 py-0.5 rounded border">{"{role}"}</span>
                           <span className="bg-white px-1.5 py-0.5 rounded border">{"{name}"}</span>
-                        </div>
+                        </div> */}
                       </div>
 
                       <div className="flex flex-col gap-1.5">
@@ -2351,8 +2021,8 @@ export const Campaigns: React.FC = () => {
               {/* ========================================================= */}
               {/* TAB 4: DO NOT CONTACT LIST (EXCLUDED DOMAINS & EMAILS) */}
               {/* ========================================================= */}
-              {detailTab === 'exclusions' && (
-                <Glass variant="surface" radius="outer" className="p-6 md:p-8 space-y-6 shadow-sm campaign-reveal text-[#2A1A0F]">
+              {openPanel === 'exclusions' && (
+                <Glass variant="surface" radius="outer" className="p-6 md:p-8 space-y-6 shadow-sm text-[#2A1A0F]">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[rgba(42,26,15,0.08)]">
                     <div className="space-y-1">
                       <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#E63946]/10 text-[#E63946] text-[10px] font-bold uppercase tracking-wider">
@@ -2492,8 +2162,8 @@ export const Campaigns: React.FC = () => {
               {/* ========================================================= */}
               {/* TAB 5: LIVE DISPATCH CONSOLE */}
               {/* ========================================================= */}
-              {detailTab === 'logs' && (
-                <Glass variant="strong" radius="outer" className="overflow-hidden shadow-sm space-y-0 text-white bg-[#2A1A0F] border border-[#3D2817] campaign-reveal">
+              {openPanel === 'logs' && (
+                <Glass variant="strong" radius="outer" className="overflow-hidden shadow-sm space-y-0 text-white bg-[#2A1A0F] border border-[#3D2817]">
                   <div className="bg-[#24160C] px-5 py-3.5 border-b border-[#3D2817] flex justify-between items-center">
                     <span className="text-xs font-bold text-[#E5D5C5] uppercase tracking-widest flex items-center gap-2">
                       <span className="relative flex h-2 w-2">
@@ -2534,6 +2204,347 @@ export const Campaigns: React.FC = () => {
                   </div>
                 </Glass>
               )}
+
+              {/* ========================================================= */}
+              {/* ALWAYS VISIBLE BELOW: RECRUITER EMAILS TABLE */}
+              {/* ========================================================= */}
+              <div ref={contactsTableRef}>
+              <Glass variant="surface" radius="outer" className="overflow-hidden shadow-sm space-y-0 campaign-reveal">
+                {/* Table Control Bar */}
+                <div className="p-5 border-b border-[rgba(42,26,15,0.08)] bg-white/40 space-y-3.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <Users className="w-4 h-4 text-[#FF6B1A]" weight="duotone" />
+                        <h3 className="text-sm font-extrabold text-[#2A1A0F] tracking-tight">Recruiter Emails Table</h3>
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-stone-100 text-[#735E50]">
+                          {campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0)}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#735E50] mt-0.5">
+                        Inspect drafted subject lines, review personalized pitches, and track single-candidate delivery.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {(() => {
+                        const gmailCount = campaignDetails.metrics?.gmailCount ?? (campaignDetails.contacts || []).filter(c => isGmailEmail(c.email) && c.status !== 'SENT').length;
+                        if (gmailCount === 0) return null;
+                        return (
+                          <button
+                            type="button"
+                            onClick={handleOpenGmailModal}
+                            disabled={isLoadingGmailModal}
+                            className="px-3 py-1.5 rounded-[10px] bg-[#E63946]/10 hover:bg-[#E63946]/20 text-[#E63946] border border-[#E63946]/25 text-[10.5px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                          >
+                            {isLoadingGmailModal ? (
+                              <CircleNotch className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <UserMinus className="w-3.5 h-3.5" weight="bold" />
+                            )}
+                            <span>Remove {gmailCount} @gmail</span>
+                          </button>
+                        );
+                      })()}
+
+                      <button
+                        type="button"
+                        onClick={() => setOpenPanel('import')}
+                        className="px-3.5 py-1.5 bg-[#FF6B1A] hover:bg-[#E55A0F] text-white rounded-[10px] text-[10.5px] font-bold transition-all shadow-xs flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" weight="bold" />
+                        <span>Add More Emails</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick Email Left / Email Sent Pills */}
+                  {(() => {
+                    const totalCount = campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0);
+                    const sentCount = campaignDetails.metrics?.sent ?? (campaignDetails.contacts?.filter(c => c.status === 'SENT').length || 0);
+                    const leftCount = campaignDetails.metrics?.left ?? (
+                      (campaignDetails.metrics?.ready ?? (campaignDetails.contacts?.filter(c => c.status === 'READY_TO_SEND').length || 0)) +
+                      (campaignDetails.metrics?.pending ?? (campaignDetails.contacts?.filter(c => c.status === 'PENDING').length || 0)) +
+                      (campaignDetails.metrics?.generating ?? (campaignDetails.contacts?.filter(c => c.status === 'GENERATING').length || 0)) +
+                      (campaignDetails.metrics?.failed ?? (campaignDetails.contacts?.filter(c => c.status === 'FAILED').length || 0))
+                    );
+
+                    return (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {[
+                          { id: 'ALL', label: 'All Emails', count: totalCount, activeClass: 'bg-[#2A1A0F] text-white border-[#2A1A0F]' },
+                          { id: 'LEFT', label: 'Email Left', count: leftCount, activeClass: 'bg-[#FF6B1A] text-white border-[#FF6B1A]' },
+                          { id: 'SENT', label: 'Email Sent', count: sentCount, activeClass: 'bg-[#1DA365] text-white border-[#1DA365]' },
+                        ].map((pill) => {
+                          const isActive = contactStatusFilter === pill.id;
+                          return (
+                            <button
+                              key={pill.id}
+                              type="button"
+                              onClick={() => {
+                                setContactStatusFilter(pill.id);
+                                setContactPage(1);
+                              }}
+                              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[11px] text-xs font-bold border transition-all cursor-pointer shadow-2xs ${
+                                isActive
+                                  ? pill.activeClass
+                                  : 'bg-white/80 hover:bg-white text-[#735E50] hover:text-[#2A1A0F] border-[rgba(42,26,15,0.12)]'
+                              }`}
+                            >
+                              <span>{pill.label}</span>
+                              <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                                isActive ? 'bg-white/20 text-white' : 'bg-[rgba(42,26,15,0.06)] text-[#735E50]'
+                              }`}>
+                                {pill.count}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+
+                  {/* Filter & Search Bar */}
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+                    <div className="relative flex-1">
+                      <MagnifyingGlass className="w-3.5 h-3.5 text-[#735E50] absolute left-3 top-1/2 -translate-y-1/2" weight="bold" />
+                      <input
+                        type="text"
+                        value={contactSearch}
+                        onChange={(e) => setContactSearch(e.target.value)}
+                        placeholder="Search candidate by name, company, role, or recruiter email..."
+                        className="w-full pl-9 pr-8 py-2 rounded-[12px] border border-[rgba(42,26,15,0.12)] bg-white/90 text-xs text-[#2A1A0F] placeholder-[#9C8E84] focus:outline-none focus:bg-white focus:border-[#FF6B1A] transition-all shadow-inner"
+                      />
+                      {contactSearch && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setContactSearch('');
+                            setDebouncedContactSearch('');
+                            setContactPage(1);
+                          }}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#735E50] hover:text-[#2A1A0F] rounded-full cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" weight="bold" />
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <select
+                        value={contactStatusFilter}
+                        onChange={(e) => {
+                          setContactStatusFilter(e.target.value);
+                          setContactPage(1);
+                        }}
+                        className="rounded-[12px] border border-[rgba(42,26,15,0.12)] bg-white/90 px-3 py-2 text-xs font-semibold text-[#2A1A0F] focus:outline-none focus:border-[#FF6B1A] transition-all shadow-2xs cursor-pointer"
+                      >
+                        <option value="ALL">All Statuses ({campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0)})</option>
+                        <option value="LEFT">Email Left ({campaignDetails.metrics?.left ?? ((campaignDetails.metrics?.ready ?? 0) + (campaignDetails.metrics?.pending ?? 0) + (campaignDetails.metrics?.generating ?? 0) + (campaignDetails.metrics?.failed ?? 0))})</option>
+                        <option value="SENT">Email Sent ({campaignDetails.metrics?.sent ?? (campaignDetails.contacts?.filter(c => c.status === 'SENT').length || 0)})</option>
+                        <option value="READY_TO_SEND">Ready to Send ({campaignDetails.metrics?.ready ?? (campaignDetails.contacts?.filter(c => c.status === 'READY_TO_SEND').length || 0)})</option>
+                        <option value="PENDING">Pending ({campaignDetails.metrics?.pending ?? (campaignDetails.contacts?.filter(c => c.status === 'PENDING').length || 0)})</option>
+                        <option value="GENERATING">Generating ({campaignDetails.metrics?.generating ?? (campaignDetails.contacts?.filter(c => c.status === 'GENERATING').length || 0)})</option>
+                        <option value="FAILED">Failed ({campaignDetails.metrics?.failed ?? (campaignDetails.contacts?.filter(c => c.status === 'FAILED').length || 0)})</option>
+                        <option value="SKIPPED">Skipped ({campaignDetails.metrics?.skipped ?? (campaignDetails.contacts?.filter(c => c.status === 'SKIPPED').length || 0)})</option>
+                      </select>
+
+                      {(contactSearch.trim() || contactStatusFilter !== 'ALL') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setContactSearch('');
+                            setDebouncedContactSearch('');
+                            setContactStatusFilter('ALL');
+                            setContactPage(1);
+                          }}
+                          className="px-3 py-2 bg-white/80 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[12px] text-[10px] transition-all cursor-pointer shrink-0 shadow-2xs"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Datatable Body */}
+                <div className={`overflow-x-auto transition-opacity duration-150 ${isLoadingContactsPage ? 'opacity-60 pointer-events-none' : ''}`}>
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[rgba(42,26,15,0.08)] bg-white/50 text-[#735E50] uppercase font-bold text-[9.5px] tracking-wider">
+                        <th className="p-4">Recruiter Email</th>
+                        <th className="p-4">Target Company</th>
+                        <th className="p-4">Hiring Position</th>
+                        <th className="p-4">Recruiter Classifier</th>
+                        <th className="p-4">Dispatch Status</th>
+                        <th className="p-4">Generated Email Pitch</th>
+                        <th className="p-4 text-center">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[rgba(42,26,15,0.05)]">
+                      {(campaignDetails.metrics?.total ?? (campaignDetails.contacts?.length || 0)) === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="p-10 text-center text-[#735E50] text-xs space-y-2">
+                            <Users className="w-8 h-8 text-[#9C8E84] mx-auto" weight="duotone" />
+                            <p className="font-bold text-[#2A1A0F]">No emails found in this campaign.</p>
+                            <p className="text-[11px]">Click "Add & Import Emails" above to upload CSV or paste emails.</p>
+                          </td>
+                        </tr>
+                      ) : !campaignDetails.contacts || campaignDetails.contacts.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="p-10 text-center text-[#735E50] text-xs space-y-2">
+                            <EnvelopeSimple className="w-8 h-8 text-[#9C8E84] mx-auto" weight="duotone" />
+                            <p className="font-bold text-[#2A1A0F]">No emails match your filter criteria.</p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setContactSearch('');
+                                setDebouncedContactSearch('');
+                                setContactStatusFilter('ALL');
+                                setContactPage(1);
+                              }}
+                              className="px-3.5 py-1.5 bg-white/80 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[12px] text-[10px] transition-colors cursor-pointer"
+                            >
+                              Clear Filter
+                            </button>
+                          </td>
+                        </tr>
+                      ) : (
+                        campaignDetails.contacts.map((contact) => (
+                          <tr key={contact.id} className="hover:bg-white/60 transition-colors">
+                            <td className="p-4">
+                              <div className="font-bold text-[#2A1A0F] text-sm flex items-center gap-1.5">
+                                <span>{contact.firstName ? `${contact.firstName} ${contact.lastName || ''}` : 'Recruiter'}</span>
+                                {contact.linkedin && (
+                                  <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-[#0A66C2] hover:opacity-80">
+                                    <ArrowSquareOut className="w-3.5 h-3.5" />
+                                  </a>
+                                )}
+                              </div>
+                              <div className={`text-[10.5px] font-mono mt-0.5 inline-block ${
+                                contactSearch.trim() && contact.email.toLowerCase().includes(contactSearch.trim().toLowerCase())
+                                  ? 'text-[#FF6B1A] bg-[#FF6B1A]/10 border border-[#FF6B1A]/25 px-1.5 py-0.5 rounded-[6px]'
+                                  : 'text-[#735E50]'
+                              }`}>
+                                {contact.email}
+                              </div>
+                            </td>
+
+                            <td className="p-4">
+                              <span className="font-semibold text-[#2A1A0F] bg-white/70 border border-[rgba(42,26,15,0.08)] px-2.5 py-1 rounded-[8px]">
+                                {contact.company || '—'}
+                              </span>
+                            </td>
+
+                            <td className="p-4 text-[#735E50] font-medium">
+                              {contact.title || contact.role || '—'}
+                            </td>
+
+                            <td className="p-4">
+                              <span className={`px-2.5 py-1 rounded-[8px] text-[9px] font-bold uppercase border shadow-2xs ${
+                                contact.isTechnical 
+                                  ? 'bg-[#1DA365]/10 text-[#146C43] border-[#1DA365]/25' 
+                                  : 'bg-white/80 text-[#735E50] border-[rgba(42,26,15,0.08)]'
+                              }`}>
+                                {contact.isTechnical ? 'Technical Recruiter' : 'General HR'}
+                              </span>
+                            </td>
+
+                            <td className="p-4">
+                              <span className={`px-2.5 py-1 rounded-[8px] text-[9.5px] font-bold uppercase border inline-flex items-center gap-1 ${
+                                contact.status === 'SENT' 
+                                  ? 'bg-[#1DA365]/10 border-[#1DA365]/30 text-[#1DA365]'
+                                  : contact.status === 'READY_TO_SEND'
+                                  ? 'bg-[#2A1A0F]/10 border-[#2A1A0F]/20 text-[#2A1A0F]'
+                                  : contact.status === 'FAILED'
+                                  ? 'bg-[#E63946]/10 border-[#E63946]/30 text-[#E63946]'
+                                  : contact.status === 'SKIPPED'
+                                  ? 'bg-[#D97706]/10 border-[#D97706]/30 text-[#D97706]'
+                                  : 'bg-[rgba(42,26,15,0.06)] border-[rgba(42,26,15,0.12)] text-[#735E50]'
+                              }`}>
+                                {contact.status === 'SENT' && <Check className="w-3 h-3" weight="bold" />}
+                                {contact.status}
+                              </span>
+                            </td>
+
+                            <td className="p-5">
+                              {contact.emailSubject ? (
+                                <div className="flex items-center">
+                                  <button
+                                    onClick={() => openContactEditor(contact)}
+                                    className="flex items-center px-3 py-1.5 bg-white/90 hover:bg-[#FF6B1A] hover:text-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[10px] text-[10.5px] transition-all cursor-pointer shadow-2xs group"
+                                  >
+                                    <span>Review Email</span>
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  onClick={() => handleRegenerateContactDirect(contact.id)}
+                                  className="flex items-center px-3 py-1.5 bg-[#FF6B1A]/10 hover:bg-[#FF6B1A] hover:text-white border border-[#FF6B1A]/25 text-[#FF6B1A] font-bold rounded-[10px] text-[10.5px] transition-all cursor-pointer shadow-2xs"
+                                  title="Generate email for this contact"
+                                >
+                                  <span>Draft Pitch</span>
+                                </button>
+                              )}
+                            </td>
+
+                            <td className="p-4 text-center">
+                              <button
+                                onClick={() => handleDeleteContact(contact.id)}
+                                className="p-1.5 text-[#735E50] hover:text-[#E63946] hover:bg-[#E63946]/10 rounded-[8px] transition-colors cursor-pointer"
+                                title="Remove contact"
+                              >
+                                <UserMinus className="w-4 h-4" weight="bold" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Backend Pagination Controls (50 contacts per page) */}
+                {campaignDetails.contactsPagination && campaignDetails.contactsPagination.totalFiltered > 0 && (
+                  <div className="p-4 bg-white/40 border-t border-[rgba(42,26,15,0.08)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#735E50]">
+                    <span className="text-[11px] font-mono flex items-center gap-2">
+                      {isLoadingContactsPage ? (
+                        <CircleNotch className="w-3.5 h-3.5 text-[#FF6B1A] animate-spin" />
+                      ) : (
+                        <span className="w-2 h-2 rounded-full bg-[#FF6B1A]" />
+                      )}
+                      Showing {((campaignDetails.contactsPagination.page - 1) * campaignDetails.contactsPagination.limit) + 1}–{Math.min(campaignDetails.contactsPagination.page * campaignDetails.contactsPagination.limit, campaignDetails.contactsPagination.totalFiltered)} of {campaignDetails.contactsPagination.totalFiltered} emails
+                    </span>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={!campaignDetails.contactsPagination.hasPrevPage || isLoadingContactsPage}
+                        onClick={() => handleContactPageChange(campaignDetails.contactsPagination!.page - 1)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/90 hover:bg-white border border-[rgba(42,26,15,0.12)] text-[#2A1A0F] font-bold rounded-[12px] text-[10.5px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        <CaretLeft className="w-3.5 h-3.5" weight="bold" />
+                        <span>Previous</span>
+                      </button>
+
+                      <span className="px-3 py-1.5 rounded-[10px] bg-white/70 border border-[rgba(42,26,15,0.08)] text-[11px] font-mono font-bold text-[#2A1A0F]">
+                        Page {campaignDetails.contactsPagination.page} of {campaignDetails.contactsPagination.totalPages}
+                      </span>
+
+                      <button
+                        type="button"
+                        disabled={!campaignDetails.contactsPagination.hasNextPage || isLoadingContactsPage}
+                        onClick={() => handleContactPageChange(campaignDetails.contactsPagination!.page + 1)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF6B1A] hover:bg-[#E55A0F] text-white font-bold rounded-[12px] text-[10.5px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs disabled:opacity-40 disabled:bg-white/90 disabled:text-[#735E50] disabled:border disabled:border-[rgba(42,26,15,0.12)] disabled:cursor-not-allowed"
+                      >
+                        <span>Next</span>
+                        <CaretRight className="w-3.5 h-3.5" weight="bold" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </Glass>
+              </div>
 
               {/* Review Generated Email Modal */}
               {editContact && (
