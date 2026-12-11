@@ -550,7 +550,7 @@ export const ImportWizard: React.FC<ImportWizardProps> = ({ campaignId, onImport
             <div className="flex flex-col gap-2">
               <label className="text-[10px] text-[#735E50] font-bold uppercase tracking-wider flex items-center gap-1.5">
                 <ShareNetwork className="w-3.5 h-3.5 text-[#7C3AED]" weight="duotone" />
-                Paste Email Folder Share Link or Share Code
+                Paste Email Folder Share Link or Share Code to Add External Emails
               </label>
               <div className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
